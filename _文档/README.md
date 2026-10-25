@@ -1,7 +1,7 @@
 # 技术部
 
 技术部工作区：角色、工具、图纸、成果分域隔离，互不污染。
-系统版本：**v2.8**（2026-10-25 体系对齐）
+系统版本：**v2.9**（2026-10-25 单一入口与注册一致性）
 
 > 2026-10-24 起，角色体系为「**建人格（技术主管）+ 造价工程师**」双角色。
 > 原 A/B/C/D 四角色已归档（`_清理备份/技术部_待清理_20261024/角色/`），
@@ -11,9 +11,19 @@
 
 ```
 技术部/
+├── _脚本/                    ← ★ 统一入口 tech.py + 流水线/门禁/同步脚本
+│   ├── tech.py               统一 CLI（list/doctor/projects/status/init/parse/
+│   │                         search/scheme/audit/images/schedule/deliver/run/stage）
+│   ├── run_workflow.py       11 阶段流水线引擎（tech.py run/stage 的底层）
+│   ├── delivery_check.py     交付门禁（有 ❌ 阻断项返回 1）
+│   ├── check_workspace.py    配置一致性校验 + 迁移工具
+│   ├── sync_skills.py        技能源 → Hana/OpenCode 副本
+│   ├── sync_roles.py         角色源 → Hana agent 文件
+│   └── backup_project.py     项目备份
+│
 ├── _配置/                    ← 核心配置（迁移时优先改这里）
 │   ├── ROOT.env              环境变量（workspace_root，唯一迁移入口）
-│   ├── 角色-工具适配.config.json  角色→工具映射（改工具只改这里，不动角色文件）
+│   ├── 角色-工具适配.config.json  角色→工具映射 + 四层入口登记（v2.9）
 │   ├── llm_api.json          LLM API 统一配置（Agnes 主 + OpenCode Go 备）
 │   ├── _STATUS.json          状态看板（版本/事件/运维记录）
 │   └── server.py草案.md      MCP 接口草案（已于 2026-09-20 落地，归档留存）
@@ -21,17 +31,28 @@
 ├── _文档/                    ← 使用手册、工作原理、附录
 │   ├── README.md             本文件
 │   ├── 技术部工作原理.md     体系架构 + 工作流程 + 版本史
-│   ├── 技术部使用手册.md     详细使用手册
-│   ├── 技术部完整说明书.html 全量说明书（v2.7 时代，15 章，待同步 v2.8）
+│   ├── 技术部使用手册.md     详细使用手册（含 tech.py 命令表）
+│   ├── 技术部完整说明书.html 全量说明书（v2.7 时代，15 章，待同步）
 │   ├── 快速上手.md           5分钟上手
 │   ├── 系统体检与升级路线图.md  审计报告 + 缺口 + 升级空间
 │   ├── 数据验证规则.md       三层防线（PDF 验证标准）
 │   ├── 附录_术语表.md / 故障排查速查表.md / 数据安全说明.md
 │   └── 核心数据表（混凝土工程核心数据.md / 脚手架工程核心数据提取表.md）
 │
-├── 角色/                     ← 意识形态文件（静态，不改）
-│   ├── ishiki-建人格.md      技术主管（统一调度）
-│   └── ishiki-造价工程师.md  量价费三维审核
+├── 角色/                     ← 角色源文件（单一来源，由 sync_roles 生成 agent 文件）
+│   ├── persona-建人格.md      人格（意识形态）
+│   ├── ishiki-建人格.md       技术部运行协议
+│   ├── ishiki-造价工程师.md   量价费三维审核
+│   └── 描述-*.md              agent 描述
+│
+├── 技能/                     ← 技能源文件（单一来源，由 sync_skills 生成两平台副本）
+│   ├── tech-dept-workflow/    总控入口
+│   ├── dwg-parser/            图纸解析
+│   ├── scheme-pipeline/       方案编制
+│   └── drawing-review/        图纸会审
+│
+├── _mcp/                     ← MCP 服务端 v2.0（9 工具，只转发 tech.py）
+│   └── server.py
 │
 ├── 工具/                     ← 工具包（00~09）
 │   ├── 00-技术部工作流/       调度规则
@@ -50,12 +71,6 @@
 ├── 日志/                     ← 运行日志（junction → OH-Works/日志/）
 ├── _临时/                    ← 工具中间产物（可随时清空，工具自动重建）
 │
-├── _脚本/                    ← 系统脚本
-│   ├── check_workspace.py    配置一致性校验 + 迁移工具
-│   ├── delivery_check.py     交付门禁检查
-│   ├── backup_project.py     项目备份
-│   └── run_workflow.py       自动化流水线串联引擎（11 阶段）
-│
 ├── _verify_rules/            ← 校验规则仓库（schema/ + thresholds/）
 ├── _模板库/                  ← 输出格式模板 + 养护速查
 ├── 参考资料/                 ← 规范图集PDF + 配图库（⚠️ junction 待恢复，见升级路线图）
@@ -65,17 +80,19 @@
 
 ## 运行原则
 
-1. **角色和工具解耦**——改工具只改 `_配置/角色-工具适配.config.json`，不动角色意识形态
-2. **建人格统一调度**——所有工具 00~09 由建人格直调；造价工程师独立负责造价线
-3. **图纸目录只读**——不在此目录写入任何中间产物
-4. **成果按项目归档**——每个任务输出放入 `OH-Works/projects/{项目名}/`（`技术部/成果/` 为 junction 便捷入口）
-5. **临时文件不留**——任务结束后清空 `_临时/`
-6. **Python 启动器**——本机 `python` 不在 PATH，所有命令行统一用 `py`（或完整路径 `C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe`）
+1. **一个入口**——日常所有操作走 `py _脚本/tech.py <子命令>`；技能与 MCP 都是它的壳，参数拼接只允许写在 `tech.py`
+2. **角色和工具解耦**——改工具只改 `_配置/角色-工具适配.config.json`，不动角色意识形态
+3. **建人格统一调度**——所有工具 00~09 由建人格直调；造价工程师独立负责造价线
+4. **源文件唯一**——技能只改 `技能/`、角色只改 `角色/`，平台副本由 `sync_skills.py` / `sync_roles.py` 生成，`--check` 必须全绿
+5. **图纸目录只读**——不在此目录写入任何中间产物
+6. **成果按项目归档**——每个任务输出放入 `OH-Works/projects/{项目名}/`（`技术部/成果/` 为 junction 便捷入口）
+7. **临时文件不留**——任务结束后清空 `_临时/`
+8. **Python 启动器**——本机 `python` 不在 PATH，所有命令行统一用 `py`（或完整路径 `C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe`）
 
 ## 环境与迁移
 
 - 唯一迁移入口：`_配置/ROOT.env` 的 `workspace_root`（当前 `H:/aiyfg`）
-- 校验命令：`py _脚本/check_workspace.py`
+- 校验命令：`py _脚本/tech.py doctor`（等价 `check_workspace.py`）
 - 迁移命令：`py _脚本/check_workspace.py --migrate <新路径>`
 
 ## 版本历史
@@ -88,6 +105,7 @@
 | v2.6 | 2026-07-25 | 数据验证管线体系建立（三层防线） |
 | v2.7 | 2026-08-10 | 系统理顺：版本统一、路径指引修正、旧数据清理 |
 | v2.8 | 2026-10-25 | 体系对齐：双角色体系 + 08/09 工具登记 + 文档全线一致 + junction 修复 |
+| v2.9 | 2026-10-25 | 单一入口与注册一致性：tech.py CLI / 技能单一来源 + 同步 / MCP 只转发 CLI / 角色源文件生成 / 门禁退出码修复 |
 
 > 注：v2.2/v2.3 与 v2.5/v2.6 是两条功能线并行演进，日期非单调属正常。
 > 完整事件记录见 `_配置/_STATUS.json`。

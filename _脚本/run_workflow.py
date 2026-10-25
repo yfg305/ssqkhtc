@@ -17,6 +17,14 @@ run_workflow.py — 技术部自动化流水线串联引擎 (v1.0)
 import argparse, json, os, subprocess, sys, time
 from pathlib import Path
 
+# 控制台编码兜底：中文 Windows 控制台/管道默认 GBK，输出中文阶段名会乱码或崩溃。
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # ---------------- 路径配置（跟随 workspace_root） ----------------
 def _load_workspace_root():
     """从 _配置/ROOT.env 读取 workspace_root，读取失败退回默认值。
@@ -127,7 +135,7 @@ def update_status(project, stage, status, note=""):
 # ---------------- 项目初始化 ----------------
 def init_project(name):
     root = PROJECTS / name
-    for sub in ("_图纸解析", "_资料汇编", "_方案编制", "_审核意见", "_事实层"):
+    for sub in ("_图纸解析", "_资料汇编", "_方案编制", "_审核意见", "_造价", "_事实层"):
         (root / sub).mkdir(parents=True, exist_ok=True)
     log(f"[init] 项目 {name} 初始化完成 @ {root}")
     update_status(name, "init", "ok")
@@ -263,7 +271,11 @@ def run_stage(stage, project, project_info=None, drawing=None, out=None, extra=N
     log(f"[{stage}] 执行: {' '.join(cmd)}")
     try:
         tmo = 900 if stage == "03" else 300  # 方案生成逐章 LLM，耗时较长
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=tmo)
+        # 子脚本强制 UTF-8 输出，避免中文 Windows 下管道按 GBK 写入导致乱码。
+        child_env = os.environ.copy()
+        child_env["PYTHONIOENCODING"] = "utf-8"
+        child_env["PYTHONUTF8"] = "1"
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=tmo, env=child_env)
         tail = (r.stdout[-800:] + "\n[stderr] " + r.stderr[-400:]).strip()
         log(f"[{stage}] 完成 rc={r.returncode}\n{tail}")
         update_status(project, stage, "ok" if r.returncode == 0 else "fail", tail[:200])

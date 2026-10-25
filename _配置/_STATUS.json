@@ -1,8 +1,14 @@
 {
-  "version": "2.8",
-  "updated": "2026-10-25 14:30",
+  "version": "2.9",
+  "updated": "2026-10-25 14:53",
   "description": "技术部工具体系状态记录",
   "events": [
+    {
+      "time": "2026-10-25 14:53",
+      "from": "建人格",
+      "action": "v2.9 单一入口与注册一致性：CLI / 技能 / MCP / 角色四层收敛",
+      "detail": "四层入口从『四个各开一辆车』收敛为『程序内核 + 技能入口 + MCP 适配 + 角色按项目启用』。(1) 新增 _脚本/tech.py 统一 CLI，子命令 list/doctor/projects/status/init/parse/search/scheme/audit/images/schedule/deliver/run/stage，参数拼接只允许存在于此处；init 补 _造价/。(2) 技能改为单一来源：技术部/技能/<id>/SKILL.md，_脚本/sync_skills.py 生成 Hana（中文 name）与 OpenCode（英文 id）两份副本，14 份旧副本（Hana 顶层英文副本 4、.bak/.broken 8、OpenCode 建筑重复树 4）归档至 _清理备份/技术部_技能去重_20261025/，现存 12 份（源4+壳8）且 --check 全一致。(3) MCP 迁至 _mcp/server.py v2.0.0，九个工具全部只转发 tech.py，旧 OH-Works/MCP技术部/server.py 改名为 .v1.archived-20261025；平台配置 connector 指向新路径、timeout 60→900、permissionMode allowlist→review-all、trustReadOnlyHint→false；stdio 冒烟 5 条响应全对，门禁失败正确返回 isError=True。(4) 角色改为源文件+生成：角色/persona-建人格.md + ishiki-建人格.md → agent-mudi7l79 AGENTS.md（8.9KB，人格+运行协议），新增 agent-mudi9zj1 造价工程师（6.1KB），_脚本/sync_roles.py --check 全一致；需重启 Hana 才见新角色。附带修复：run_workflow.py 增加 UTF-8 兜底并为子进程设 PYTHONIOENCODING；delivery_check.py 改为有 ❌ 阻断项返回 1（⚠️ 仅警告不阻断），使流水线/MCP/CI 能真正拦截交付。"
+    },
     {
       "time": "2026-10-25 14:30",
       "from": "建人格",

@@ -274,6 +274,8 @@ def main():
             all_issues.append({"check": "审核意见", "status": "✅", "detail": f"{len(review_files)}个文件"})
     
     # 输出
+    hard = [i for i in all_issues if '❌' in i['status']]   # 阻断项
+    soft = [i for i in all_issues if '⚠️' in i['status']]  # 警告项
     if args.json:
         print(json.dumps(all_issues, ensure_ascii=False, indent=2))
     else:
@@ -284,12 +286,17 @@ def main():
         for item in all_issues:
             print(f"  {item['status']} [{item['check']}] {item['detail']}")
         print(f"{'='*60}")
-        
-        fails = [i for i in all_issues if '❌' in i['status'] or '⚠️' in i['status']]
-        if fails:
-            print(f"⚠️  发现 {len(fails)} 项问题")
-        else:
+
+        if hard:
+            print(f"❌ {len(hard)} 项阻断，交付不通过")
+        if soft:
+            print(f"⚠️  {len(soft)} 项警告")
+        if not hard and not soft:
             print("✅ 所有检查通过")
+
+    # 门禁语义：有阻断项必须返回非 0，否则流水线/MCP/CI 无法拦截。
+    # ⚠️ 仅警告不阻断（例如缺图片索引），避免把所有未完成项都当成失败。
+    sys.exit(1 if hard else 0)
 
 if __name__ == "__main__":
     main()

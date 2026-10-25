@@ -1,7 +1,7 @@
 {
-  "version": "2.8",
+  "version": "2.9",
   "description": "技术部角色-工具适配配置。修改此文件即可调整各角色使用的工具，无需修改角色意识形态文件。",
-  "version_note": "v2.8 体系对齐（2026-10-25）：角色统一为「建人格+造价工程师」双角色，A/B/C/D 归档后其分派职能并入工具直调；登记 08-技能库/09-工期编排；补充造价线数据契约。",
+  "version_note": "v2.9（2026-10-25）单一入口与注册一致性：新增 _脚本/tech.py 统一 CLI；技能改为 技能/ 单一来源 + sync_skills.py 生成两平台副本；MCP 服务端迁至 _mcp/server.py 并只转发 tech.py；角色改为 角色/ 源文件 + sync_roles.py 生成 agent 文件，补注册造价工程师。",
   "workspace_root": {
     "value": "H:/aiyfg",
     "env_file": "ROOT.env",
@@ -100,7 +100,14 @@
         "08",
         "09"
       ],
-      "description": "统一入口与调度中枢。接收指令→拆任务→直调工具(00~09)→过程管控→审核闭环→整合交付。事实层唯一写入者。原 A/B/C/D 的专业分派职能已并入工具直调，维护责任由建人格代管。"
+      "description": "统一入口与调度中枢。接收指令→拆任务→直调工具(00~09)→过程管控→审核闭环→整合交付。事实层唯一写入者。原 A/B/C/D 的专业分派职能已并入工具直调，维护责任由建人格代管。",
+      "persona": "角色/persona-建人格.md",
+      "description_file": "角色/描述-建人格.md",
+      "registered_agent": {
+        "name": "建人格",
+        "dir": "~/.hanako/agents/agent-mudi7l79",
+        "generated_by": "_脚本/sync_roles.py"
+      }
     },
     "造价工程师": {
       "label": "造价工程师",
@@ -109,7 +116,14 @@
         "01",
         "02"
       ],
-      "description": "量、价、费三维审核。援引 01 的 project_data.json 作量源，调用 02 查定额/信息价/规范，产出《工程量清单》《造价/结算文件》入 {project}/_造价/；结算审核类结论交 05 复核后交付。"
+      "description": "量、价、费三维审核。援引 01 的 project_data.json 作量源，调用 02 查定额/信息价/规范，产出《工程量清单》《造价/结算文件》入 {project}/_造价/；结算审核类结论交 05 复核后交付。",
+      "persona": null,
+      "description_file": "角色/描述-造价工程师.md",
+      "registered_agent": {
+        "name": "造价工程师",
+        "dir": "~/.hanako/agents/agent-mudi9zj1",
+        "generated_by": "_脚本/sync_roles.py"
+      }
     }
   },
   "archived_roles": {
@@ -300,6 +314,51 @@
       "path": "{project}/_造价/",
       "access": "write",
       "description": "造价工程师产出目录：工程量清单、组价文件、结算审定报告"
+    }
+  },
+  "entrypoints": {
+    "cli": {
+      "command": "py _脚本/tech.py <子命令>",
+      "doc": "_文档/技术部使用手册.md",
+      "note": "唯一业务入口；技能与 MCP 都指向它，参数拼接只允许出现在这里。"
+    },
+    "mcp": {
+      "server": "_mcp/server.py",
+      "registered_in": "~/.hanako/plugin-data/mcp/config.json",
+      "connector_id": "connector",
+      "connector_name": "技术部",
+      "tools": [
+        "init_project",
+        "run_workflow",
+        "parse_drawing",
+        "parse_drawing_directory",
+        "search_specs",
+        "audit_project",
+        "delivery_check",
+        "get_project_status",
+        "list_projects"
+      ],
+      "note": "薄壳转发 tech.py；改脚本参数只需改 tech.py，MCP 无需同步改。"
+    },
+    "skills": {
+      "source": "技能/",
+      "sync": "_脚本/sync_skills.py",
+      "ids": [
+        "tech-dept-workflow",
+        "dwg-parser",
+        "scheme-pipeline",
+        "drawing-review"
+      ],
+      "targets": [
+        "~/.hanako/skills/建筑/<分类>/<id>/SKILL.md",
+        "H:/aiyfg/.agents/skills/工程CAD/<id>/SKILL.md"
+      ],
+      "note": "正文只维护 技能/<id>/SKILL.md；副本由 sync_skills.py 生成，--check 可检测漂移。"
+    },
+    "roles": {
+      "source": "角色/",
+      "sync": "_脚本/sync_roles.py",
+      "note": "persona + ishiki 组装成 agent 的 AGENTS.md；不要直接改 agent 目录。"
     }
   }
 }
