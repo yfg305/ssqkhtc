@@ -1,8 +1,14 @@
 {
   "version": "2.9",
-  "updated": "2026-10-25 14:53",
+  "updated": "2026-10-25 15:07",
   "description": "技术部工具体系状态记录",
   "events": [
+    {
+      "time": "2026-10-25 15:07",
+      "from": "建人格",
+      "action": "旧物与临时产物清理（保留可回滚项）",
+      "detail": "删除：① OH-Works/projects/瀹胯垗妤?（编码错误产生的乱码目录，project_meta.json 为 0 字节，仅空骨架）；② test_project_20260921（空壳测试项目）；③ dormitory_S2（fl1.dwg 与 宿舍楼/dwg/fl1.dwg 哈希相同，属重复上传；原始图纸已移回 OH-Works/图纸/fl1.dwg）；④ 宿舍楼/_图纸解析/_temp/fl1.dxf（8.23MB，DWG→DXF 中间件，可重生成）；⑤ 8 个 __pycache__（254KB）；⑥ 工具/06-智能配图/image_index.json（1.2MB，base_dir 为乱码路径，3337 条记录全部失效，图库恢复后重建）；⑦ 工具/临时/_config_backup 中 5 份 MD5 完全相同的重复配置备份（保留最新 1 份）；⑧ 空目录 01/output；⑨ 根目录 _图纸解析/（3 份 dwg 均与保留件同哈希）；⑩ 根目录 [输出目录]（0 字节空文件）。归档：根目录 scheme_pipeline/（旧技能模型手写稿，非真引擎产出）→ _清理备份/技术部_临时产物_20261025/。保留未动：_dxf/（354.7MB，106 个 DXF，S2 图集唯一机读副本，DWG 源已不存在）、out/（83.7MB，图集渲染与文本提取结果）、_清理备份 两个目录（回滚网）、demo 项目（MCP 冒烟测试夹具）。清理后 doctor / projects / MCP 冒烟 / sync 校验全部正常。"
+    },
     {
       "time": "2026-10-25 14:53",
       "from": "建人格",
