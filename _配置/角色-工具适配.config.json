@@ -58,7 +58,7 @@
       "path": "工具/05-审核闭环",
       "entry": "README.md",
       "maintainer": "建人格（原D）",
-      "description": "验证闭环：方向预检→中期介入→完整审核。无独立可执行脚本（用户确认暂不补），判定规则见 数据验证规则.md + delivery_check.py。"
+      "description": "验证闭环：方向预检→中期介入→完整审核。无独立可执行脚本（用户确认暂不补），判定规则见 _文档/参考/数据验证规则.md + delivery_check.py。"
     },
     "06": {
       "name": "智能配图",
