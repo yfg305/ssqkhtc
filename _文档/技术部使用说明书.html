@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技术部使用说明书 v2.9</title>
+<meta name="description" content="技术部 v2.9 使用说明书：统一入口 tech.py、技能、MCP、角色、项目流程与故障排查">
+<style>
+  :root{
+    --paper:#f7f5f0;
+    --card:#ffffff;
+    --ink:#1e2733;
+    --muted:#5d6875;
+    --faint:#8b959f;
+    --line:#e3ddd1;
+    --line2:#efeae0;
+    --navy:#14213d;
+    --navy2:#1d2f52;
+    --blue:#255a8a;
+    --blue-soft:#eaf1f7;
+    --amber:#a9772a;
+    --amber-soft:#fbf4e6;
+    --green:#2f6b47;
+    --green-soft:#ecf4ee;
+    --red:#a33a32;
+    --red-soft:#fbeeec;
+    --code:#111a26;
+    --code-ink:#dbe5f1;
+    --mono:"Cascadia Mono","Consolas","SFMono-Regular","Courier New",monospace;
+    --sans:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+    --shadow:0 1px 2px rgba(20,33,61,.05),0 8px 24px rgba(20,33,61,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.9em;background:#efece4;border:1px solid #e5e0d5;border-radius:4px;padding:.1em .35em;color:#33302a;white-space:nowrap}
+  strong{font-weight:650}
+
+  /* ── 侧栏 ── */
+  .sidebar{
+    position:fixed;inset:0 auto 0 0;width:292px;
+    background:linear-gradient(180deg,var(--navy) 0%,#101a30 100%);
+    color:#dbe3ef;display:flex;flex-direction:column;z-index:50;
+  }
+  .brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#7f93b3}
+  .brand h1{font-family:var(--serif);font-size:21px;font-weight:600;color:#fff;margin-top:6px;letter-spacing:.02em}
+  .brand .ver{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-family:var(--mono);font-size:11px;color:#c9d6e8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 10px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#5fbf8a;box-shadow:0 0 0 3px rgba(95,191,138,.15)}
+  .nav-search{padding:14px 16px 8px}
+  .nav-search input{
+    width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:7px;color:#eaf0f8;font-family:var(--sans);font-size:12.5px;padding:8px 10px;outline:none;
+  }
+  .nav-search input::placeholder{color:#7f8fab}
+  .nav-search input:focus{border-color:#5d80b3;background:rgba(255,255,255,.09)}
+  .nav{flex:1;overflow-y:auto;padding:6px 10px 26px}
+  .nav::-webkit-scrollbar{width:8px}
+  .nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:4px}
+  .nav-group{margin:12px 0 2px}
+  .nav-group>.g{
+    display:flex;align-items:baseline;gap:8px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#7186a6;
+    padding:4px 12px;text-transform:uppercase;
+  }
+  .nav a{
+    display:block;padding:6px 12px 6px 30px;border-radius:6px;
+    color:#c3cfe1;font-size:13px;line-height:1.5;text-decoration:none;
+    border-left:2px solid transparent;
+  }
+  .nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
+  .nav a.active{background:rgba(120,160,220,.14);color:#fff;border-left-color:#7fa8dc}
+  .nav a .no{font-family:var(--mono);font-size:10px;color:#6f83a3;margin-right:6px}
+  .side-foot{padding:12px 20px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#6f83a3;line-height:1.6}
+  .side-foot code{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#b9c8dd;font-size:10px}
+
+  /* ── 主区 ── */
+  .main{margin-left:292px;min-height:100vh}
+  .topbar{
+    display:none;position:sticky;top:0;z-index:40;
+    background:rgba(20,33,61,.97);color:#fff;padding:10px 16px;
+    align-items:center;gap:12px;backdrop-filter:blur(6px);
+  }
+  .topbar button{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .topbar .t{font-family:var(--serif);font-size:15px}
+  .wrap{max-width:1020px;margin:0 auto;padding:46px 44px 90px}
+
+  /* ── 封面 ── */
+  .cover{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:14px}
+  .cover .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+  .cover h2{font-family:var(--serif);font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:600;letter-spacing:.01em;margin:12px 0 8px}
+  .cover .sub{font-size:16px;color:var(--muted);max-width:760px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:26px}
+  .meta>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+  .meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#6b7684;text-transform:uppercase}
+  .meta dd{font-size:13px;margin-top:4px;color:#2c3644;line-height:1.58}
+  .meta dd b{font-weight:650}
+
+  /* ── 章节 ── */
+  section{padding-top:34px}
+  h2.sec{
+    display:flex;align-items:center;gap:14px;
+    font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.01em;
+    padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:20px;scroll-margin-top:80px;
+  }
+  h2.sec .num{
+    flex:0 0 auto;width:38px;height:38px;border-radius:8px;background:var(--navy);color:#fff;
+    font-family:var(--mono);font-size:15px;display:flex;align-items:center;justify-content:center;
+  }
+  h3{font-family:var(--serif);font-size:19.5px;font-weight:600;margin:30px 0 10px;scroll-margin-top:78px;letter-spacing:.01em}
+  h3 .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint);margin-left:8px;font-weight:400}
+  h4{font-size:14.5px;font-weight:650;margin:20px 0 8px;color:#2a3542}
+  p{margin:9px 0}
+  ul,ol{margin:9px 0 9px 22px}
+  li{margin:5px 0}
+  .lead{font-size:15.5px;color:#39434f}
+  .hr{height:1px;background:var(--line);margin:34px 0 0}
+
+  /* ── 卡片/表格 ── */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{
+    text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:#5a6572;background:#f1eee7;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td,tbody th{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  tbody th{text-align:left;font-weight:600;white-space:nowrap;background:#fbfaf7}
+  tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+  tbody tr:hover td{background:#fcfbf8}
+  td code{white-space:nowrap}
+  .nowrap{white-space:nowrap}
+
+  /* ── 徽标 ── */
+  .b{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .b-cli{color:#1f4e79;background:#e9f1f8;border-color:#c8dcee}
+  .b-skill{color:#7a4c12;background:#fbf1df;border-color:#eedcb8}
+  .b-mcp{color:#4b3a75;background:#f0ecfa;border-color:#dcd3f0}
+  .b-role{color:#245c3c;background:#e9f4ec;border-color:#c9e3d1}
+  .b-ok{color:#245c3c;background:#e9f4ec;border-color:#c9e3d1}
+  .b-warn{color:#7a4c12;background:#fbf1df;border-color:#eedcb8}
+  .b-no{color:#8a2f28;background:#fbecea;border-color:#efcfcb}
+
+  /* ── 代码块 ── */
+  .code{position:relative;background:var(--code);border-radius:9px;margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
+  .code .bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
+  .code .bar .lang{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7c8ea8}
+  .code .bar button{
+    font-family:var(--mono);font-size:10px;color:#a9b9cf;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:2px 8px;cursor:pointer;
+  }
+  .code .bar button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+  .code pre{overflow-x:auto;padding:14px 16px;color:var(--code-ink);font-family:var(--mono);font-size:12.8px;line-height:1.72;white-space:pre}
+  .code pre .c{color:#6f8298}
+  .code pre .k{color:#8fc7ff}
+  .code pre .s{color:#b7d99a}
+  .code pre .w{color:#e6c07b}
+
+  /* ── 提示块 ── */
+  .callout{border-left:3px solid;border-radius:0 8px 8px 0;padding:12px 16px;margin:15px 0;font-size:13.8px;background:var(--card)}
+  .callout .t{font-weight:650;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);display:block;margin-bottom:3px}
+  .note{border-color:var(--blue);background:var(--blue-soft)}
+  .note .t{color:var(--blue)}
+  .tip{border-color:var(--green);background:var(--green-soft)}
+  .tip .t{color:var(--green)}
+  .warn{border-color:var(--amber);background:var(--amber-soft)}
+  .warn .t{color:var(--amber)}
+  .danger{border-color:var(--red);background:var(--red-soft)}
+  .danger .t{color:var(--red)}
+  .callout p{margin:4px 0}
+
+  /* ── 架构图 ── */
+  .arch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin:18px 0}
+  .arch-roles{
+    border:1px dashed #b9c4d4;background:#f5f7fa;border-radius:8px;padding:9px 14px;
+    display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;
+    font-size:12.5px;color:#40506a;
+  }
+  .arch-roles b{font-family:var(--serif);font-size:14px;color:var(--navy)}
+  .arch-roles span{font-family:var(--mono);font-size:10px;color:#7b8798;letter-spacing:.08em}
+  .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  .arch-node{border:1px solid var(--line);border-radius:8px;background:#fbfaf7;text-align:center;padding:13px 6px}
+  .arch-node b{display:block;font-size:13.5px;color:#25313f}
+  .arch-node span{display:block;font-family:var(--mono);font-size:10px;color:#8a94a1;margin-top:2px;letter-spacing:.05em}
+  .arch-arrow{text-align:center;color:#aab4c2;font-family:var(--mono);font-size:15px;line-height:1.2;margin:7px 0}
+  .arch-core{
+    background:var(--navy);color:#fff;border-radius:8px;text-align:center;padding:14px 10px;
+    font-family:var(--mono);font-size:15px;letter-spacing:.04em;
+  }
+  .arch-core span{display:block;font-family:var(--sans);font-size:10.5px;color:#8fa3c1;letter-spacing:.12em;margin-top:3px;text-transform:uppercase}
+  .arch-tools{border:1px solid #cfd8e4;background:#eef2f7;border-radius:8px;text-align:center;padding:11px;font-size:12.5px;color:#374559;font-family:var(--mono);letter-spacing:.03em}
+
+  /* ── 阶段卡 ── */
+  .stage{display:grid;grid-template-columns:64px 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0;box-shadow:var(--shadow)}
+  .stage .id{
+    background:#f3f0e9;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 4px;
+  }
+  .stage .id b{font-family:var(--mono);font-size:14px;color:var(--navy)}
+  .stage .id span{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#8f98a4;text-align:center;white-space:nowrap;line-height:1.4}
+  .stage .bd{padding:12px 16px}
+  .stage .bd h4{margin:0 0 4px;font-size:14.5px}
+  .stage .bd .meta2{font-family:var(--mono);font-size:11px;color:#7c8794;margin-bottom:5px}
+  .stage .bd p{margin:4px 0;font-size:13.4px;color:#39434f}
+  .stage .bd ul{margin:4px 0 2px 18px;font-size:13.2px}
+
+  /* ── 速查 ── */
+  .kbd{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid #d6d0c4;border-bottom-width:2px;border-radius:4px;padding:1px 5px}
+  .footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .footer b{color:var(--muted);font-weight:600}
+
+  .to-top{
+    position:fixed;right:22px;bottom:22px;width:40px;height:40px;border-radius:50%;
+    background:var(--navy);color:#fff;border:none;cursor:pointer;font-size:16px;
+    box-shadow:0 6px 20px rgba(20,33,61,.28);display:none;z-index:45;
+  }
+  .to-top.show{display:block}
+
+  @media (max-width:1000px){
+    .sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    .sidebar.open{transform:none}
+    .main{margin-left:0}
+    .topbar{display:flex}
+    .wrap{padding:30px 22px 70px}
+    .arch-grid{grid-template-columns:1fr}
+    .stage{grid-template-columns:52px 1fr}
+  }
+  @media print{
+    @page{size:A4;margin:14mm 13mm}
+    .sidebar,.topbar,.to-top,.code .bar button{display:none!important}
+    .main{margin-left:0}
+    .wrap{max-width:none;padding:0}
+    body{background:#fff;font-size:10.5pt;line-height:1.65}
+    section{break-before:page}
+    .card,.tbl-wrap,.code,.arch,.stage,.callout{box-shadow:none;break-inside:avoid}
+    h2.sec,h3,h4{break-after:avoid}
+    h2.sec{margin-bottom:14px}
+    thead{display:table-header-group}
+    tbody tr{break-inside:avoid}
+    .tbl-wrap{overflow:visible}
+    table{font-size:8.6pt}
+    thead th{font-size:8pt;padding:6px 8px}
+    td,tbody th{padding:5px 8px}
+    .code pre{
+      white-space:pre-wrap;word-break:break-word;overflow:visible;
+      font-size:8.4pt;line-height:1.55;padding:10px 12px;
+    }
+    .code{padding:0}
+    .arch{padding:16px}
+    .arch-grid{margin-top:14px}
+    a{color:inherit;text-decoration:none}
+    .footer{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="kicker">Engineering Dept.</div>
+    <h1>技术部使用说明书</h1>
+    <div class="ver"><span class="dot"></span> v2.9 · 2026-10-25</div>
+  </div>
+  <div class="nav-search">
+    <input id="navSearch" type="search" placeholder="搜索章节 / 命令（按 / 聚焦）" aria-label="搜索目录">
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-group">
+      <div class="g">开始</div>
+      <a href="#s1"><span class="no">01</span>这套系统是什么</a>
+      <a href="#s2"><span class="no">02</span>5 分钟上手</a>
+    </div>
+    <div class="nav-group">
+      <div class="g">入口</div>
+      <a href="#s3"><span class="no">03</span>统一入口 tech.py</a>
+      <a href="#s4"><span class="no">04</span>十一个阶段</a>
+      <a href="#s5"><span class="no">05</span>技能</a>
+      <a href="#s6"><span class="no">06</span>MCP</a>
+      <a href="#s7"><span class="no">07</span>角色</a>
+    </div>
+    <div class="nav-group">
+      <div class="g">使用</div>
+      <a href="#s8"><span class="no">08</span>项目与产物</a>
+      <a href="#s9"><span class="no">09</span>门禁与数据纪律</a>
+      <a href="#s10"><span class="no">10</span>故障排查</a>
+    </div>
+    <div class="nav-group">
+      <div class="g">维护</div>
+      <a href="#s11"><span class="no">11</span>变更与同步</a>
+      <a href="#s12"><span class="no">12</span>版本与速查</a>
+    </div>
+  </nav>
+  <div class="side-foot">
+    单一入口 <code>tech.py</code><br>
+    源文件 <code>技能/</code> <code>角色/</code>
+  </div>
+</aside>
+
+<header class="topbar">
+  <button id="menuBtn" aria-label="打开目录">☰ 目录</button>
+  <span class="t">技术部使用说明书 v2.9</span>
+</header>
+
+<main class="main">
+<div class="wrap">
+
+  <!-- ───────── 封面 ───────── -->
+  <div class="cover">
+    <div class="eyebrow">User Manual · v2.9</div>
+    <h2>技术部使用说明书</h2>
+    <p class="sub">一套以 <b>程序为内核</b> 的施工技术工作系统：图纸解析、资料检索、方案编制、图纸会审、智能配图、工期编排、交付门禁。技能与 MCP 都是它的外壳，角色按项目启用。</p>
+    <dl class="meta">
+      <div><dt>系统版本</dt><dd><b>v2.9</b> 单一入口与注册一致性</dd></div>
+      <div><dt>适用角色</dt><dd>建人格 · 造价工程师</dd></div>
+      <div><dt>工作区</dt><dd><code>H:\aiyfg</code>　迁移只改 <code>ROOT.env</code></dd></div>
+      <div><dt>运行环境</dt><dd>Windows · Python 3.12 · <code>py</code> 启动器</dd></div>
+    </dl>
+  </div>
+
+  <!-- ───────── 01 ───────── -->
+  <section id="s1">
+    <h2 class="sec"><span class="num">01</span>这套系统是什么</h2>
+    <p class="lead">技术部不是一堆提示词，而是一条可执行的工程流水线：<b>脚本负责取数、计算、校验、出表；模型负责判断、解释、组织语言。</b> 两者通过统一命令衔接，避免让模型“凭印象”编造尺寸、规范编号和工程量。</p>
+
+    <h3 id="s1-1">四层入口，一个内核</h3>
+    <div class="arch" role="img" aria-label="架构图：技能、MCP、人工三类入口都汇入 tech.py，再由 tech.py 调用工具 00 到 09；角色层按项目启用">
+      <div class="arch-roles"><span><b>角色层</b>　建人格 / 造价工程师</span><span>按项目启用 · 不常驻</span></div>
+      <div class="arch-grid">
+        <div class="arch-node"><b>技能</b><span>自然语言触发</span></div>
+        <div class="arch-node"><b>MCP</b><span>多客户端复用</span></div>
+        <div class="arch-node"><b>人工 / 定时</b><span>直接敲命令</span></div>
+      </div>
+      <div class="arch-arrow">↓　　↓　　↓</div>
+      <div class="arch-core">tech.py<span>唯一参数拼接处 · 14 个子命令</span></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-tools">工具 00~09 · 真实脚本 · 结构化产物</div>
+    </div>
+
+    <div class="callout note">
+      <span class="t">核心约束</span>
+      <p>参数拼接只允许写在 <code>tech.py</code>。技能正文、MCP 服务端都只做“转发 + 解读”，不复制业务逻辑——否则改一处、坏三处。</p>
+    </div>
+
+    <h3 id="s1-2">什么时候用哪一层</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>你的场景</th><th>用哪层</th><th>具体入口</th></tr></thead>
+        <tbody>
+          <tr><td>知道要跑哪一步，想要确定性结果</td><td><span class="b b-cli">CLI</span></td><td><code>py 技术部\_脚本\tech.py &lt;子命令&gt;</code></td></tr>
+          <tr><td>只想说一句话，让 AI 判断该干什么</td><td><span class="b b-skill">技能</span></td><td>Hana 对话中直接说“解析这个图纸 / 编个方案 / 审图”</td></tr>
+          <tr><td>从 Claude Desktop、Cursor 等外部客户端调用</td><td><span class="b b-mcp">MCP</span></td><td><code>技术部\_mcp\server.py</code>（9 个工具）</td></tr>
+          <tr><td>长项目、需要连续判断与专业立场</td><td><span class="b b-role">角色</span></td><td>Hana 中启用「建人格」或「造价工程师」</td></tr>
+          <tr><td>批量、定时、CI</td><td><span class="b b-cli">CLI</span></td><td><code>tech.py ... --json</code> + 退出码</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── 02 ───────── -->
+  <section id="s2">
+    <h2 class="sec"><span class="num">02</span>5 分钟上手</h2>
+
+    <h3 id="s2-1">先做一次自检</h3>
+    <div class="code">
+      <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+      <pre><span class="c"># 环境自检：路径、junction、配置一致性</span>
+py H:\aiyfg\技术部\_脚本\tech.py doctor
+
+<span class="c"># 看看有哪些项目、跑到哪一步</span>
+py H:\aiyfg\技术部\_脚本\tech.py projects</pre>
+    </div>
+    <p><code>doctor</code> 不通过时先修环境，不要继续往下跑。常见原因是 <code>ROOT.env</code> 与 <code>角色-工具适配.config.json</code> 的 <code>workspace_root</code> 不一致，或 <code>图纸/成果/日志</code> 三个 junction 断了。</p>
+
+    <h3 id="s2-2">三条最常用的命令</h3>
+    <div class="grid g2">
+      <div class="card">
+        <h4>解析一张图纸</h4>
+        <div class="code" style="margin:8px 0 6px">
+          <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+          <pre>py ...\tech.py parse "图纸\建施-01.dwg" --project 宿舍楼</pre>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">产物进入 <code>projects\宿舍楼\_图纸解析\</code>。也支持整个目录批量。</p>
+      </div>
+      <div class="card">
+        <h4>编制一份方案</h4>
+        <div class="code" style="margin:8px 0 6px">
+          <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+          <pre>py ...\tech.py stage 03d 宿舍楼
+py ...\tech.py scheme 宿舍楼 --template 施工组织设计</pre>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">先 <code>03d</code> 把登记表变成结构化数据，再生成 Word。</p>
+      </div>
+      <div class="card">
+        <h4>交付前过门禁</h4>
+        <div class="code" style="margin:8px 0 6px">
+          <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+          <pre>py ...\tech.py deliver 宿舍楼</pre>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">有 ❌ 阻断项退出码为 1；只有 ⚠️ 警告则为 0。</p>
+      </div>
+      <div class="card">
+        <h4>从图纸一路到交付</h4>
+        <div class="code" style="margin:8px 0 6px">
+          <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+          <pre>py ...\tech.py run 宿舍楼 --file "图纸\建施-01.dwg"</pre>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">整链：init → 01 ‖ 02 → 03d → 03t → 03 → 04 → 06 → 09 → del。</p>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="t">路径简写</span>
+      <p>下文用 <code>tech.py</code> 代指 <code>py H:\aiyfg\技术部\_脚本\tech.py</code>。脚本会自己定位 <code>技术部</code> 与 <code>OH-Works</code>，<b>在任意目录执行都可以</b>。</p>
+    </div>
+  </section>
+
+  <!-- ───────── 03 ───────── -->
+  <section id="s3">
+    <h2 class="sec"><span class="num">03</span>统一入口 tech.py</h2>
+
+    <h3 id="s3-1">三条约定</h3>
+    <div class="grid g3">
+      <div class="card"><h4>退出码即结论</h4><p style="font-size:13.4px"><code>0</code> 成功；非 <code>0</code> 必须把 stderr 原文交出来，不要说“已完成”。</p></div>
+      <div class="card"><h4>--json 给机器看</h4><p style="font-size:13.4px"><code>doctor / projects / status / deliver</code> 支持，供 MCP、定时任务、CI 解析。</p></div>
+      <div class="card"><h4>路径唯一来源</h4><p style="font-size:13.4px">工作区从 <code>_配置\ROOT.env</code> 读取，不写死；迁移只改这一处。</p></div>
+    </div>
+
+    <h3 id="s3-2">子命令总表</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>子命令</th><th>作用</th><th>关键参数</th><th>产物</th></tr></thead>
+        <tbody>
+          <tr><td><code>list</code></td><td>阶段与子命令速查</td><td>—</td><td>控制台</td></tr>
+          <tr><td><code>doctor</code></td><td>环境自检</td><td><code>--json</code></td><td>校验结果</td></tr>
+          <tr><td><code>projects</code></td><td>项目列表与进度</td><td><code>--json</code></td><td>控制台 / JSON</td></tr>
+          <tr><td><code>status</code></td><td>单项目阶段明细</td><td><code>&lt;项目&gt; --json</code></td><td>控制台 / JSON</td></tr>
+          <tr><td><code>init</code></td><td>初始化项目骨架</td><td><code>&lt;项目&gt; [--task] [--desc] [--drawing-dir]</code></td><td>六个子目录 + 元信息</td></tr>
+          <tr><td><code>parse</code></td><td>图纸解析（01）</td><td><code>&lt;文件|目录&gt; [--project] [--out] [--mode] [--pages]</code></td><td><code>_图纸解析/</code></td></tr>
+          <tr><td><code>search</code></td><td>资料检索（02）</td><td><code>"关键词" [--source] [--top]</code></td><td>检索结果</td></tr>
+          <tr><td><code>scheme</code></td><td>方案生成（03）</td><td><code>&lt;项目&gt; [--template|--all|--list] [--info]</code></td><td><code>_方案编制/*.docx</code></td></tr>
+          <tr><td><code>audit</code></td><td>图纸会审（04）</td><td><code>&lt;项目&gt;</code></td><td><code>_审核意见/</code></td></tr>
+          <tr><td><code>images</code></td><td>智能配图（06）</td><td><code>&lt;项目&gt; [--docx] [--out] [--use-spec] [--use-web]</code></td><td><code>*_配图版.docx</code></td></tr>
+          <tr><td><code>schedule</code></td><td>工期编排（09）</td><td><code>&lt;项目&gt; [--template] [--from-excel|--from-project] [--out-dir]</code></td><td>计划表 + 甘特图</td></tr>
+          <tr><td><code>deliver</code></td><td>交付门禁（del）</td><td><code>&lt;项目&gt; [--json] [--fix]</code></td><td>门禁报告</td></tr>
+          <tr><td><code>run</code></td><td>整链流水线</td><td><code>&lt;项目&gt; [--file] [--info] [--template]</code></td><td>全链产物</td></tr>
+          <tr><td><code>stage</code></td><td>只跑某阶段</td><td><code>&lt;阶段&gt; &lt;项目&gt; [--file] [--info] [--template]</code></td><td>该阶段产物</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s3-3">阶段编号</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>阶段</th><th>是否需外部环境</th></tr></thead>
+        <tbody>
+          <tr><td><code>init</code></td><td>项目初始化</td><td>否</td></tr>
+          <tr><td><code>01</code></td><td>图纸解析（CAD / PDF）</td><td><b>是</b>（OCR / CAD 转换）</td></tr>
+          <tr><td><code>02</code></td><td>资料检索 / 提取项目信息</td><td>否</td></tr>
+          <tr><td><code>03d</code></td><td>数据准备：登记表 → <code>full_project_data.json</code></td><td>否</td></tr>
+          <tr><td><code>03t</code></td><td>危大方案触发判定</td><td>否</td></tr>
+          <tr><td><code>03</code></td><td>方案生成（LLM 逐章，较慢）</td><td>是（LLM API）</td></tr>
+          <tr><td><code>04</code></td><td>图纸会审出表</td><td>是（LLM / Excel）</td></tr>
+          <tr><td><code>05</code></td><td>审核闭环（人工阶段，无脚本）</td><td>—</td></tr>
+          <tr><td><code>06</code></td><td>智能配图</td><td>视图源而定</td></tr>
+          <tr><td><code>09</code></td><td>工期编排</td><td>否</td></tr>
+          <tr><td><code>del</code></td><td>交付门禁</td><td>否</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── 04 ───────── -->
+  <section id="s4">
+    <h2 class="sec"><span class="num">04</span>十一个阶段</h2>
+    <p class="lead">每个阶段都可单独跑（<code>tech.py stage &lt;编号&gt; &lt;项目&gt;</code>），也可由 <code>run</code> 串起来。下面说明每一步的输入、产物和失败点。</p>
+
+    <div class="stage">
+      <div class="id"><b>init</b><span>骨架</span></div>
+      <div class="bd">
+        <h4>项目初始化</h4>
+        <p>创建 <code>_图纸解析 / _资料汇编 / _方案编制 / _审核意见 / _造价 / _事实层</code>，写入 <code>_事实层/project_meta.json</code>。</p>
+        <p><b>注意：</b>已存在的目录不会清空，可安全重复执行。项目名即 <code>OH-Works/projects/&lt;项目&gt;</code> 的目录名。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>01</b><span>取数</span></div>
+      <div class="bd">
+        <h4>图纸解析</h4>
+        <div class="meta2">输入：DWG / DXF / PDF　产物：_图纸解析/*_data.json、project_data.json</div>
+        <p>CAD 与 PDF 两条管线，PDF 支持 <code>dl / rapid / v6 / fast</code> 四种 OCR 模式（默认 <code>dl</code>，精度最高）。</p>
+        <ul>
+          <li>依赖：<code>fitz</code>、<code>cv2</code>、<code>onnxruntime</code>、<code>rapidocr</code>、<code>ezdxf</code>，以及 ODA File Converter 或 AutoCAD。</li>
+          <li>缺依赖时明确报错，<b>不要绕过引擎手写图纸结论</b>。</li>
+          <li>解析成果带 L1/L2/L3 可信度分级；<code>L3 ≥ 15%</code> 时后续会审必须标注“需人工复核”。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>02</b><span>检索</span></div>
+      <div class="bd">
+        <h4>资料检索 / 提取项目信息</h4>
+        <div class="meta2">输入：关键词 / 解析成果　产物：检索结果、project_info.json</div>
+        <p>五源检索：文件、图集、方案、图片、规范。也能从 01 成果中提取中立字段，填入项目信息登记表。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>03d</b><span>数据</span></div>
+      <div class="bd">
+        <h4>数据准备</h4>
+        <div class="meta2">输入：项目信息登记表.xlsx　产物：_方案编制/full_project_data.json</div>
+        <p>把登记表转成方案生成器可直接消费的结构化数据。数据源优先级：</p>
+        <p><code>full_project_data.json</code> ＞ <code>project_info.json</code> ＞ <code>project_data.json</code></p>
+        <div class="callout warn" style="margin:8px 0">
+          <span class="t">关键纪律</span>
+          <p>找不到登记表时脚本会退回模板示例数据并在日志里警告——这时产出的方案是<b>样例，不是本项目</b>。必须停下让用户补表。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>03t</b><span>判定</span></div>
+      <div class="bd">
+        <h4>危大方案触发判定</h4>
+        <div class="meta2">输入：full_project_data.json　产物：方案清单 + 专家论证级别</div>
+        <p>按基坑深度、模板高度、脚手架高度、塔吊等条件判定该编哪些专项方案、是否需要专家论证。判定结果直接决定 <code>--all</code> 生成哪些文件。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>03</b><span>成文</span></div>
+      <div class="bd">
+        <h4>方案编制</h4>
+        <div class="meta2">输入：结构化数据 + 模板　产物：_方案编制/&lt;模板名&gt;.docx</div>
+        <p>12 个 JSON 模板，按章节逐章调 LLM 生成，边生成边做规范白名单自检。常用命令：</p>
+        <div class="code" style="margin:8px 0">
+          <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+          <pre>tech.py scheme 宿舍楼 --list                        <span class="c"># 看模板</span>
+tech.py scheme 宿舍楼 --template 施工组织设计
+tech.py scheme 宿舍楼 --all                         <span class="c"># 生成判定出的全部方案</span></pre>
+        </div>
+        <p><b>模板现状：</b>施工组织设计、深基坑支护及降水、外墙脚手架、塔吊安拆相对完整；幕墙、机电安装、装饰装修、防水、混凝土、钢筋、钢结构、高支模为空壳，生成后必须提示人工复核。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>04</b><span>会审</span></div>
+      <div class="bd">
+        <h4>图纸会审</h4>
+        <div class="meta2">输入：_图纸解析/　产物：_审核意见/会审问题清单.md + 会审表.xlsx</div>
+        <p>缺问题清单时先自动跑 <code>llm_review</code>，再按专业分 sheet 出 Excel。每条意见必须能追溯到具体图纸、做法表或规范条款；写不出依据的不要写。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>05</b><span>人工</span></div>
+      <div class="bd">
+        <h4>审核闭环</h4>
+        <p>暂无独立引擎，是人工阶段：方向预检 → 中期介入 → 完整审核（通过 / 有条件通过 / 退回）。复核上限 2 轮，仍有分歧由建人格裁决。<code>delivery_check</code> 承担其中可自动化的部分。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>06</b><span>配图</span></div>
+      <div class="bd">
+        <h4>智能配图</h4>
+        <div class="meta2">输入：方案 docx　产物：&lt;原名&gt;_配图版.docx</div>
+        <p>扫描正文里的 <code>【插入图片：关键词】</code> 占位符，三通道取图：图库 → 图集定位 → 网络 + VLM 确认。匹配失败保留“图片待定”，文字描述兜底。</p>
+        <p><b>当前限制：</b><code>参考资料/</code> 图库 junction 未恢复，通道 1 失效，自动降级到通道 2/3。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>09</b><span>排期</span></div>
+      <div class="bd">
+        <h4>工期编排</h4>
+        <div class="meta2">输入：登记表 / 解析数据　产物：工期计划表.csv + 甘特图.html + 关键路径</div>
+        <p>优先读项目登记表；没有登记表时退回 <code>project_data.json</code> 推断工程概况。与 03 共用同一份登记表，避免两套数据。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="id"><b>del</b><span>门禁</span></div>
+      <div class="bd">
+        <h4>交付门禁</h4>
+        <div class="meta2">检查：目录完整性 / 规范有效性 / 标点 / 裸奔星号 / 图纸一致性 / 审核意见</div>
+        <p>❌ 阻断项 → 退出码 <b>1</b>；⚠️ 警告 → 退出码 0。逐条列出问题，由用户决定是否放行。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 05 ───────── -->
+  <section id="s5">
+    <h2 class="sec"><span class="num">05</span>技能</h2>
+    <p class="lead">技能是日常入口：判断“这句话该跑哪一步”，然后调用 <code>tech.py</code>。它不含业务逻辑，也不允许模型自由发挥方案正文。</p>
+
+    <h3 id="s5-1">四个技能</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>id</th><th>Hana 显示名</th><th>触发词（举例）</th><th>背后命令</th></tr></thead>
+        <tbody>
+          <tr><td><code>tech-dept-workflow</code></td><td>技术部工作流程</td><td>技术任务拆解、技术部工作流、整个项目跑一遍</td><td>按任务路由到各子命令</td></tr>
+          <tr><td><code>dwg-parser</code></td><td>DWG图纸解析器</td><td>解析图纸、读图、CAD 提取、PDF 图纸识别</td><td><code>tech.py parse</code></td></tr>
+          <tr><td><code>scheme-pipeline</code></td><td>施工方案编制流水线</td><td>编制施工方案、施工组织设计、专项方案</td><td><code>stage 03d/03t</code> + <code>scheme</code></td></tr>
+          <tr><td><code>drawing-review</code></td><td>图纸会审系统</td><td>图纸会审、审图、会审表、出会审意见</td><td><code>tech.py audit</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s5-2">单一来源与同步</h3>
+    <p>技能正文只维护一份：</p>
+    <div class="code">
+      <div class="bar"><span class="lang">source of truth</span><button data-copy>复制</button></div>
+      <pre>H:\aiyfg\技术部\技能\&lt;id&gt;\SKILL.md</pre>
+    </div>
+    <p>两平台副本由脚本生成，<b>不要手改</b>：</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>平台</th><th>生成位置</th><th>front matter 的 name</th></tr></thead>
+        <tbody>
+          <tr><td>Hana</td><td><code>~\.hanako\skills\建筑\&lt;分类&gt;\&lt;id&gt;\SKILL.md</code></td><td>中文（与 agent config 的 extensions 键一致）</td></tr>
+          <tr><td>OpenCode</td><td><code>H:\aiyfg\.agents\skills\工程CAD\&lt;id&gt;\SKILL.md</code></td><td>英文 id</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code">
+      <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+      <pre>py H:\aiyfg\技术部\_脚本\sync_skills.py           <span class="c"># 生成 / 更新</span>
+py H:\aiyfg\技术部\_脚本\sync_skills.py --check   <span class="c"># 只检查，不一致返回 1</span></pre>
+    </div>
+    <div class="callout warn">
+      <span class="t">改完必须 --check</span>
+      <p>历史上有 14 份手抄副本分散在 3 个目录，改一处不同步其余，导致“技能说一套、脚本做一套”。现在只剩 12 份（源 4 + 两平台 8 份），全部由脚本生成。</p>
+    </div>
+  </section>
+
+  <!-- ───────── 06 ───────── -->
+  <section id="s6">
+    <h2 class="sec"><span class="num">06</span>MCP</h2>
+    <p class="lead">MCP 是可选的适配层，价值在“多客户端复用”。它把 9 个能力暴露给 Hana、Claude Desktop、Cursor 等客户端，但业务逻辑仍然只在 <code>tech.py</code>。</p>
+
+    <h3 id="s6-1">九个工具</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>工具名</th><th>转发到</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>init_project</code></td><td><code>init</code></td><td>初始化项目骨架（含 <code>_造价/</code>）</td></tr>
+          <tr><td><code>run_workflow</code></td><td><code>run</code></td><td>整链流水线</td></tr>
+          <tr><td><code>parse_drawing</code></td><td><code>parse &lt;file&gt;</code></td><td>单张图纸解析</td></tr>
+          <tr><td><code>parse_drawing_directory</code></td><td><code>parse &lt;dir&gt;</code></td><td>批量解析目录</td></tr>
+          <tr><td><code>search_specs</code></td><td><code>search</code></td><td>资料检索</td></tr>
+          <tr><td><code>audit_project</code></td><td><code>audit</code></td><td>图纸会审出表</td></tr>
+          <tr><td><code>delivery_check</code></td><td><code>deliver --json</code></td><td>交付门禁；有阻断项返回 <code>isError=true</code></td></tr>
+          <tr><td><code>get_project_status</code></td><td><code>status --json</code></td><td>项目阶段状态</td></tr>
+          <tr><td><code>list_projects</code></td><td><code>projects --json</code></td><td>项目列表</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s6-2">注册位置</h3>
+    <div class="code">
+      <div class="bar"><span class="lang">json · 关键字段</span><button data-copy>复制</button></div>
+      <pre>C:\Users\Administrator\.hanako\plugin-data\mcp\config.json
+  global.mcp.connectors[] → name = "技术部"
+    args           = ["H:\\aiyfg\\技术部\\_mcp\\server.py"]
+    timeout        = 900
+    permissionMode = "review-all"
+    trustReadOnlyHint = false</pre>
+    </div>
+    <p>改路径或超时后需要重启 Hana，才会重新拉起 MCP 进程。</p>
+
+    <h3 id="s6-3">自测</h3>
+    <div class="code">
+      <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+      <pre><span class="c"># 用 Python 直连 stdio，避免 PowerShell 管道给首行加 BOM</span>
+py C:\Users\Administrator\AppData\Local\Temp\opencode\mcp_smoke.py</pre>
+    </div>
+    <p>期望：5 条响应；<code>tools/list</code> 返回 9 个工具；<code>delivery_check demo</code> 返回 <code>isError=true</code>（因为 demo 缺目录，门禁本就应拦截）。</p>
+
+    <div class="callout note">
+      <span class="t">什么时候不用 MCP</span>
+      <p>单机自用没必要常开。MCP 要管进程、改代码要重启、路径一变就失联。日常用 CLI 或技能即可。</p>
+    </div>
+  </section>
+
+  <!-- ───────── 07 ───────── -->
+  <section id="s7">
+    <h2 class="sec"><span class="num">07</span>角色</h2>
+
+    <h3 id="s7-1">双角色</h3>
+    <div class="grid g2">
+      <div class="card">
+        <h4>建人格 <span class="b b-role">技术主管</span></h4>
+        <p style="font-size:13.6px">统一入口、调度中枢、事实层唯一写入者。规范是信仰，安全是底线。负责拆解任务、调工具 00~09、过程管控、审核闭环、整合交付。</p>
+        <p style="font-size:12.6px;color:var(--muted)">适合：整套图纸审查、多方案编制、需要连续判断的长任务。</p>
+      </div>
+      <div class="card">
+        <h4>造价工程师 <span class="b b-role">造价线</span></h4>
+        <p style="font-size:13.6px">量、价、费三维审核。量从图纸与计算规则来，价从信息价与询价来，费从计价规范与合同来。每个数字都要追得回源头。</p>
+        <p style="font-size:12.6px;color:var(--muted)">适合：算量、组价、招标控制价、结算审核。</p>
+      </div>
+    </div>
+
+    <h3 id="s7-2">注册与生成</h3>
+    <p>角色文件也是“源文件 + 生成”，不要直接改 agent 目录里的 <code>AGENTS.md</code>：</p>
+    <div class="code">
+      <div class="bar"><span class="lang">source → generated</span><button data-copy>复制</button></div>
+      <pre><span class="c"># 建人格：persona + ishiki 合并成一份 AGENTS.md</span>
+角色\persona-建人格.md    →  ~\.hanako\agents\agent-mudi7l79\AGENTS.md
+角色\ishiki-建人格.md     →  同上（接在 persona 之后）
+角色\描述-建人格.md       →  同上目录 description.md
+
+<span class="c"># 造价工程师：单文件 ishiki，不再拼 persona</span>
+角色\ishiki-造价工程师.md  →  ~\.hanako\agents\agent-mudi9zj1\AGENTS.md
+角色\描述-造价工程师.md    →  同上目录 description.md</pre>
+    </div>
+    <div class="code">
+      <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+      <pre>py H:\aiyfg\技术部\_脚本\sync_roles.py
+py H:\aiyfg\技术部\_脚本\sync_roles.py --check</pre>
+    </div>
+    <div class="callout tip">
+      <span class="t">启用方式</span>
+      <p>角色按项目启用，用完退出。人格文件常驻会占用上下文，多轮后也容易偏离脚本、开始自由发挥。新建角色后需<b>重启 Hana 或在设置页刷新</b>才可见。</p>
+    </div>
+  </section>
+
+  <!-- ───────── 08 ───────── -->
+  <section id="s8">
+    <h2 class="sec"><span class="num">08</span>项目与产物</h2>
+
+    <h3 id="s8-1">项目骨架</h3>
+    <div class="code">
+      <div class="bar"><span class="lang">tree</span><button data-copy>复制</button></div>
+      <pre>H:\aiyfg\OH-Works\projects\&lt;项目&gt;\
+├── _图纸解析\        01 产物：*_data.json、project_data.json、*_全文.txt
+├── _资料汇编\        02 产物：检索结果、project_info.json
+├── _方案编制\        full_project_data.json、*.docx、工期计划表.csv、甘特图.html
+├── _审核意见\        会审问题清单.md、会审表.xlsx、审核记录
+├── _造价\            工程量清单、组价文件、结算审定报告
+├── _事实层\          project_meta.json、CURRENT_FACTS.md、有效规范清单.md
+└── _STATUS.json      阶段状态、时间戳、备注</pre>
+    </div>
+
+    <h3 id="s8-2">文件放哪</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>内容</th><th>位置</th></tr></thead>
+        <tbody>
+          <tr><td>待处理图纸</td><td><code>H:\aiyfg\OH-Works\图纸\</code>（<code>技术部\图纸\</code> 是 junction）</td></tr>
+          <tr><td>可交付物</td><td><code>H:\aiyfg\OH-Works\成果\</code>（按项目归档）</td></tr>
+          <tr><td>项目工作区</td><td><code>H:\aiyfg\OH-Works\projects\&lt;项目&gt;\</code></td></tr>
+          <tr><td>运行日志</td><td><code>H:\aiyfg\OH-Works\日志\流水线事件.log</code></td></tr>
+          <tr><td>工具中间产物</td><td><code>技术部\_临时\</code>（可随时清空，自动重建）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>图纸/</code> 是只读输入，不要往里写中间产物；<code>成果/</code> 只放最终交付物，便于备份与交接。</p>
+  </section>
+
+  <!-- ───────── 09 ───────── -->
+  <section id="s9">
+    <h2 class="sec"><span class="num">09</span>门禁与数据纪律</h2>
+
+    <h3 id="s9-1">门禁语义</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>标记</th><th>含义</th><th>退出码</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td><span class="b b-no">❌ 阻断</span></td><td>缺目录、规范失效、结构性问题</td><td><b>1</b></td><td>逐条修复，不放行</td></tr>
+          <tr><td><span class="b b-warn">⚠️ 警告</span></td><td>缺标点、裸奔星号、审核意见为空</td><td>0</td><td>由用户决定是否接受</td></tr>
+          <tr><td><span class="b b-ok">✅ 通过</span></td><td>全部检查通过</td><td>0</td><td>可交付</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>v2.9 之前门禁失败也返回 0，流水线、MCP、CI 都无法拦截——这是本轮修掉的关键缺陷。</p>
+
+    <h3 id="s9-2">五条铁律</h3>
+    <div class="grid g2">
+      <div class="card"><h4>1. 不伪造结果</h4><p style="font-size:13.4px">脚本缺失、依赖缺失、执行失败、门禁拦截，一律如实报错。退出码必须真实。</p></div>
+      <div class="card"><h4>2. 规范编号不自造</h4><p style="font-size:13.4px">以 <code>references\现行建筑规范标准目录.md</code> 为唯一白名单。<b>GB/T 50502 现行版本是 2009</b>，不存在 2025 版。</p></div>
+      <div class="card"><h4>3. 缺数据不猜</h4><p style="font-size:13.4px">关键字段缺失就标【需补充】或【待验证】。不要拿模板示例数据冒充本项目。</p></div>
+      <div class="card"><h4>4. 结论可追溯</h4><p style="font-size:13.4px">每条审查意见、每个工程量都要能追到图纸、条款或计算式。追不到就不写。</p></div>
+      <div class="card"><h4>5. 源文件唯一</h4><p style="font-size:13.4px">技能只改 <code>技能\</code>，角色只改 <code>角色\</code>，平台副本由脚本生成。</p></div>
+      <div class="card"><h4>附：数据分级</h4><p style="font-size:13.4px">解析成果按 L1/L2/L3 分级；<code>L3 ≥ 15%</code> 视为可信度不足，会审表必须标注人工复核。</p></div>
+    </div>
+  </section>
+
+  <!-- ───────── 10 ───────── -->
+  <section id="s10">
+    <h2 class="sec"><span class="num">10</span>故障排查</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td><code>doctor</code> 报配置不一致</td><td><code>ROOT.env</code> 与适配配置的 <code>workspace_root</code> 不同</td><td>以 <code>ROOT.env</code> 为准改另一处；或 <code>check_workspace.py --migrate &lt;新路径&gt;</code></td></tr>
+          <tr><td><code>doctor</code> 报 junction 不对</td><td><code>图纸/成果/日志</code> 不是目录联接</td><td>先确认 <code>OH-Works</code> 对应目录存在，再用 <code>mklink /J</code> 重建</td></tr>
+          <tr><td>01 报缺 <code>fitz / cv2 / onnxruntime / ezdxf</code></td><td>依赖未装或解释器不对</td><td>用 <code>py -m pip install</code> 装到 3.12；或跑 <code>install_all_deps.bat</code></td></tr>
+          <tr><td>DWG 转换失败</td><td>ODA File Converter / AutoCAD 不可用</td><td>检查安装路径；命令行会打印真实原因，不要绕过</td></tr>
+          <tr><td><code>scheme</code> 报“无可用输入数据”</td><td>没跑 03d，或登记表不在项目根目录</td><td>先 <code>stage 03d</code>；确认 <code>项目信息登记表.xlsx</code> 位置</td></tr>
+          <tr><td>方案内容像别的专业</td><td>用了空壳模板，或专业字段填错</td><td>换模板重生成；交付时提示“模板要点未补齐”</td></tr>
+          <tr><td><code>03</code> 很慢或超时</td><td>逐章调 LLM，属正常</td><td>不要重复提交；中断后重跑同一命令会覆盖输出</td></tr>
+          <tr><td>Word 打不开 / 被占用</td><td>文件正在 Word 中打开</td><td>关闭 Word 后重跑</td></tr>
+          <tr><td>会审表为空</td><td><code>_图纸解析</code> 为空或解析字段缺失</td><td>先 <code>parse</code>；扫描件换 <code>--mode v6/dl</code> 重试</td></tr>
+          <tr><td>配图大量“图片待定”</td><td>图库 junction 未恢复，通道 1 失效</td><td>恢复 <code>参考资料/</code> junction 后重建索引</td></tr>
+          <tr><td>MCP 工具列不出来</td><td>进程未重启 / 路径错 / 解释器不对</td><td>核对 <code>config.json</code> 的 args 与 timeout，重启 Hana，再跑冒烟脚本</td></tr>
+          <tr><td>技能改了不生效</td><td>只改了生成副本，或没跑同步</td><td><code>sync_skills.py</code> → <code>--check</code> 全绿 → 重载技能</td></tr>
+          <tr><td>Hana 里看不到造价工程师</td><td>新 agent 目录无中央索引</td><td>重启 Hana 或刷新设置页</td></tr>
+          <tr><td>控制台中文乱码</td><td>GBK 控制台 / 管道编码</td><td>先 <code>chcp 65001</code>；脚本已做 UTF-8 兜底</td></tr>
+          <tr><td>交付门禁退出码 1</td><td>存在 ❌ 阻断项</td><td>看报告逐条修；不要用 <code>--fix</code> 掩盖结构性问题</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── 11 ───────── -->
+  <section id="s11">
+    <h2 class="sec"><span class="num">11</span>变更与同步</h2>
+
+    <h3 id="s11-1">常见维护动作</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>要改什么</th><th>改哪里</th><th>之后做什么</th></tr></thead>
+        <tbody>
+          <tr><td>技能内容</td><td><code>技能\&lt;id&gt;\SKILL.md</code></td><td><code>sync_skills.py</code> → <code>--check</code></td></tr>
+          <tr><td>角色人格 / 运行协议</td><td><code>角色\persona-*.md</code>、<code>ishiki-*.md</code></td><td><code>sync_roles.py</code> → <code>--check</code></td></tr>
+          <tr><td>工具参数 / 新增子命令</td><td><code>_脚本\tech.py</code></td><td>更新技能命令表与本说明书；MCP 通常无需改</td></tr>
+          <tr><td>MCP 工具集</td><td><code>_mcp\server.py</code></td><td>重启 Hana；跑冒烟脚本</td></tr>
+          <tr><td>工作区路径</td><td><code>_配置\ROOT.env</code></td><td>同步适配配置；<code>doctor</code> 校验</td></tr>
+          <tr><td>工具路径 / 角色映射</td><td><code>_配置\角色-工具适配.config.json</code></td><td>不改角色文件；跑 <code>doctor</code></td></tr>
+          <tr><td>规范白名单</td><td><code>工具\03-方案编制流水线\references\现行建筑规范标准目录.md</code></td><td>方案生成与门禁同时生效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s11-2">新增工具 / 技能 / 角色</h3>
+    <h4>新增工具</h4>
+    <ol>
+      <li>把工具放进 <code>技术部\工具\</code></li>
+      <li>在 <code>_配置\角色-工具适配.config.json</code> 的 <code>tool_catalog</code> 登记</li>
+      <li>在 <code>roles</code> 段分配角色</li>
+      <li>在 <code>tech.py</code> 加子命令（如需对外）</li>
+      <li>更新 <code>工具\README.md</code>、本说明书、<code>_STATUS.json</code></li>
+    </ol>
+    <h4>新增技能</h4>
+    <ol>
+      <li>新建 <code>技能\&lt;id&gt;\SKILL.md</code>（front matter 的 <code>name</code> 写中文）</li>
+      <li>在 <code>sync_skills.py</code> 的 <code>SKILLS</code> 登记分类</li>
+      <li>同步并 <code>--check</code></li>
+    </ol>
+    <h4>新增角色</h4>
+    <ol>
+      <li>写 <code>角色\persona-&lt;角色&gt;.md</code> 与 <code>ishiki-&lt;角色&gt;.md</code></li>
+      <li>写 <code>描述-&lt;角色&gt;.md</code></li>
+      <li>在 <code>sync_roles.py</code> 的 <code>ROLES</code> 登记，运行同步（自动建 agent 目录）</li>
+      <li>重启 Hana 或刷新设置页</li>
+    </ol>
+
+    <h3 id="s11-3">版本控制</h3>
+    <p>技术部目录是本地 Git 仓库（无远端）。改完脚本、文档、配置后提交，形成还原点：</p>
+    <div class="code">
+      <div class="bar"><span class="lang">powershell</span><button data-copy>复制</button></div>
+      <pre>cd H:\aiyfg\技术部
+git status
+git diff
+git add -A
+git commit -m "说明"</pre>
+    </div>
+    <p>仓库已排除：三个 junction、<code>_配置\llm_api.json</code>（明文密钥）、01 引擎运行时与模型、<code>_依赖离线包\</code>、生成索引与缓存。</p>
+  </section>
+
+  <!-- ───────── 12 ───────── -->
+  <section id="s12">
+    <h2 class="sec"><span class="num">12</span>版本与速查</h2>
+
+    <h3 id="s12-1">版本历史</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>版本</th><th>日期</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>v2.2</td><td>2026-07-07</td><td>角色-工具解耦，目录隔离，适配配置驱动</td></tr>
+          <tr><td>v2.3</td><td>2026-08-02</td><td>智能配图独立为 06，配图三通道 + VLM，方案通用引擎</td></tr>
+          <tr><td>v2.5</td><td>2026-07-11</td><td>P0 全量优化（Schema 校验、断点哈希、会审置信度、门禁增强）</td></tr>
+          <tr><td>v2.6</td><td>2026-07-25</td><td>数据验证管线体系（三层防线）</td></tr>
+          <tr><td>v2.7</td><td>2026-08-10</td><td>系统理顺：版本统一、路径修正、旧数据清理</td></tr>
+          <tr><td>v2.8</td><td>2026-10-25</td><td>双角色体系对齐，08/09 工具登记，文档一致化，junction 修复</td></tr>
+          <tr><td><b>v2.9</b></td><td><b>2026-10-25</b></td><td><b>单一入口与注册一致性</b>：tech.py CLI、技能单一来源 + 同步、MCP 只转发 CLI、角色源文件生成、门禁退出码修复</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12.8px;color:var(--faint)">注：01 引擎有独立的内部版本号（v2.10 → v3.x），与系统版本互不干扰。</p>
+
+    <h3 id="s12-2">关键文件速查</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>需要什么</th><th>在哪</th></tr></thead>
+        <tbody>
+          <tr><td>统一入口</td><td><code>技术部\_脚本\tech.py</code></td></tr>
+          <tr><td>环境自检</td><td><code>技术部\_脚本\check_workspace.py</code></td></tr>
+          <tr><td>交付门禁</td><td><code>技术部\_脚本\delivery_check.py</code></td></tr>
+          <tr><td>核心配置</td><td><code>技术部\_配置\角色-工具适配.config.json</code></td></tr>
+          <tr><td>工作区路径</td><td><code>技术部\_配置\ROOT.env</code></td></tr>
+          <tr><td>状态看板</td><td><code>技术部\_配置\_STATUS.json</code></td></tr>
+          <tr><td>技能源</td><td><code>技术部\技能\&lt;id&gt;\SKILL.md</code></td></tr>
+          <tr><td>角色源</td><td><code>技术部\角色\</code></td></tr>
+          <tr><td>MCP 服务端</td><td><code>技术部\_mcp\server.py</code></td></tr>
+          <tr><td>工具说明</td><td><code>技术部\工具\*\SKILL.md</code></td></tr>
+          <tr><td>项目骨架</td><td><code>技术部\项目骨架\</code></td></tr>
+          <tr><td>故障速查</td><td><code>技术部\_文档\附录_故障排查速查表.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s12-3">术语</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>术语</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>事实层</td><td><code>_事实层/</code>，存放项目元信息与已确认事实，是“这个项目到底是什么”的唯一口径</td></tr>
+          <tr><td>危大工程</td><td>危险性较大的分部分项工程；<code>03t</code> 判定是否需专项方案、是否需专家论证</td></tr>
+          <tr><td>登记表</td><td>项目信息登记表，方案与工期的共同数据源</td></tr>
+          <tr><td>L1 / L2 / L3</td><td>解析可信度分级；L3 为不可信/推断值</td></tr>
+          <tr><td>门禁</td><td>交付前自动校验，阻断项返回非 0</td></tr>
+          <tr><td>junction</td><td>Windows 目录联接；<code>技术部\图纸</code> 等三个目录指向 <code>OH-Works</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout note" style="margin-top:26px">
+      <span class="t">文档关系</span>
+      <p>本页是<b>网页版使用说明书</b>，适合浏览、检索、打印。更细的规则见 <code>_文档\技术部工作原理.md</code>（架构与流程）、<code>_文档\技术部使用手册.md</code>（命令与维护）、<code>_文档\系统体检与升级路线图.md</code>（缺口与升级空间）。三者以 Markdown 为准，本页随版本同步。</p>
+    </div>
+
+    <div class="footer">
+      <span><b>技术部使用说明书</b> · v2.9 · 2026-10-25</span>
+      <span>单一入口 <code>tech.py</code> · 源文件 <code>技能/</code> <code>角色/</code></span>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 复制按钮 */
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var block = btn.closest(".code");
+      var text = block ? block.querySelector("pre").innerText : "";
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+
+  function fallback(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); cb(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* 目录搜索 */
+  var search = document.getElementById("navSearch");
+  var nav = document.getElementById("nav");
+  if (search && nav) {
+    search.addEventListener("input", function(){
+      var q = search.value.trim().toLowerCase();
+      nav.querySelectorAll(".nav-group").forEach(function(group){
+        var visible = 0;
+        group.querySelectorAll("a").forEach(function(a){
+          var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+          a.style.display = hit ? "" : "none";
+          if (hit) visible++;
+        });
+        group.style.display = visible ? "" : "none";
+      });
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "/" && document.activeElement !== search) {
+        e.preventDefault();
+        search.focus();
+      }
+      if (e.key === "Escape" && document.activeElement === search) {
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+        search.blur();
+      }
+    });
+  }
+
+  /* 滚动高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  var targets = Object.keys(map).map(function(id){ return document.getElementById(id); }).filter(Boolean);
+
+  var current = null;
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          var id = en.target.id;
+          if (map[id] && map[id] !== current) {
+            if (current) current.classList.remove("active");
+            current = map[id];
+            current.classList.add("active");
+          }
+        }
+      });
+    }, { rootMargin: "-12% 0px -70% 0px", threshold: 0 });
+    targets.forEach(function(t){ io.observe(t); });
+  }
+
+  /* 移动端目录 */
+  var sidebar = document.getElementById("sidebar");
+  var menuBtn = document.getElementById("menuBtn");
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function(){ sidebar.classList.toggle("open"); });
+    nav.querySelectorAll("a").forEach(function(a){
+      a.addEventListener("click", function(){ sidebar.classList.remove("open"); });
+    });
+    document.addEventListener("click", function(e){
+      if (window.innerWidth <= 1000 && sidebar.classList.contains("open") &&
+          !sidebar.contains(e.target) && e.target !== menuBtn) {
+        sidebar.classList.remove("open");
+      }
+    });
+  }
+
+  /* 回顶 */
+  var top = document.getElementById("toTop");
+  window.addEventListener("scroll", function(){
+    if (window.scrollY > 600) top.classList.add("show");
+    else top.classList.remove("show");
+  }, { passive: true });
+  top.addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+})();
+</script>
+</body>
+</html>
