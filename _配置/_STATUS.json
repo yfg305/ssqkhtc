@@ -1,8 +1,14 @@
 {
   "version": "2.8",
-  "updated": "2026-10-25 12:00",
+  "updated": "2026-10-25 14:30",
   "description": "技术部工具体系状态记录",
   "events": [
+    {
+      "time": "2026-10-25 14:30",
+      "from": "建人格",
+      "action": "建立 Git 版本控制基线",
+      "detail": "技术部根目录 .git 原为空仓库（0 提交/无远端）。补 .gitignore 后完成首个提交 2fb6d9d：154 文件 / 1.36MB，覆盖脚本、文档、角色、配置、模板、规则、工具源码。明确排除：图纸/成果/日志 三个 junction（防 Git 穿透把 OH-Works 业务数据收进本仓库）、_配置/llm_api.json（明文密钥）、01 引擎第三方运行时与模型约 600MB、_依赖离线包 151MB、生成索引与缓存。仓库级身份 user.name=技术部平台 / user.email=tech@aiyfg.local，core.autocrlf=false、core.quotepath=false。纯本地，无远端。说明见 _文档/系统体检与升级路线图.md「二·附」。"
+    },
     {
       "time": "2026-10-25 12:00",
       "from": "建人格",
