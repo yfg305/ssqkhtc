@@ -1,0 +1,26 @@
+{
+  "description": "通用阈值配置 — D角色可自主修改",
+  "version": "1.0",
+
+  "confidence": {
+    "L1_min_ratio": 0.6,
+    "L2_max_ratio": 0.3,
+    "L3_warn_ratio": 0.15,
+    "description": "L1占比≥60%为高质量解析；L3占比≥15%需标注'数据可信度不足'"
+  },
+
+  "sampling": {
+    "base_ratio": 0.2,
+    "L3_boost_factor": 2.0,
+    "L2_boost_factor": 1.3,
+    "min_sample": 3,
+    "max_sample": 20,
+    "description": "动态抽样：L3数据占比高时自动提升抽样比例"
+  },
+
+  "review": {
+    "max_issues_per_page": 5,
+    "major_risk_keywords": ["安全", "消防", "结构", "强条", "抗震", "防火"],
+    "description": "每页最大问题数，超过则触发批量标记"
+  }
+}

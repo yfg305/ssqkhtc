@@ -1,0 +1,305 @@
+{
+  "version": "2.8",
+  "description": "技术部角色-工具适配配置。修改此文件即可调整各角色使用的工具，无需修改角色意识形态文件。",
+  "version_note": "v2.8 体系对齐（2026-10-25）：角色统一为「建人格+造价工程师」双角色，A/B/C/D 归档后其分派职能并入工具直调；登记 08-技能库/09-工期编排；补充造价线数据契约。",
+  "workspace_root": {
+    "value": "H:/aiyfg",
+    "env_file": "ROOT.env",
+    "description": "技术部根目录。迁移时只需改此处和ROOT.env，所有工具脚本和角色上下文自动跟随。"
+  },
+  "python": {
+    "path": "",
+    "description": "Python解释器路径。留空则从PATH查找。⚠️ 本机 python 不在 PATH，统一用 py 启动器（py xxx.py）或完整路径 C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe。"
+  },
+  "workspace": {
+    "drawing_dir": "{workspace_root}/OH-Works/图纸/",
+    "output_dir": "{workspace_root}/OH-Works/成果/",
+    "temp_dir": "{workspace_root}/技术部/_临时/",
+    "project_base": "{workspace_root}/OH-Works/projects/"
+  },
+  "tool_catalog": {
+    "00": {
+      "name": "技术部工作流",
+      "path": "工具/00-技术部工作流",
+      "entry": "SKILL.md",
+      "maintainer": "建人格",
+      "description": "调度规则，先于一切。定义分派逻辑、协作协议、异常升级路径。"
+    },
+    "01": {
+      "name": "图纸解析引擎",
+      "path": "工具/01-图纸解析引擎",
+      "entry": "main.py",
+      "maintainer": "建人格（原A）",
+      "description": "数据起点。CAD/PDF三管线、预检、验证、输出project_data.json。造价工程师量源。"
+    },
+    "02": {
+      "name": "资料检索",
+      "path": "工具/02-资料检索",
+      "entry": "README.md + scripts/",
+      "maintainer": "建人格（原B）",
+      "description": "检索底座。内置搜索+F盘文件索引+自动填表脚本(extract_project_info/fill_template)。造价工程师查定额/信息价。"
+    },
+    "03": {
+      "name": "方案编制流水线",
+      "path": "工具/03-方案编制流水线",
+      "entry": "SKILL.md",
+      "maintainer": "建人格（原C）",
+      "description": "模板驱动施工方案生成。含【插入图片：关键词】占位符标记，配图由06统一处理。"
+    },
+    "04": {
+      "name": "图纸会审",
+      "path": "工具/04-图纸会审",
+      "entry": "SKILL.md",
+      "maintainer": "建人格（原A）",
+      "description": "基于01产出的project_data.json做文本级校核，输出会审问题清单。"
+    },
+    "05": {
+      "name": "审核闭环",
+      "path": "工具/05-审核闭环",
+      "entry": "README.md",
+      "maintainer": "建人格（原D）",
+      "description": "验证闭环：方向预检→中期介入→完整审核。无独立可执行脚本（用户确认暂不补），判定规则见 数据验证规则.md + delivery_check.py。"
+    },
+    "06": {
+      "name": "智能配图",
+      "path": "工具/06-智能配图",
+      "entry": "SKILL.md",
+      "maintainer": "建人格",
+      "description": "方案全文智能配图工具。扫描占位符→细部做法库匹配→嵌入图片，建人格统一调度。⚠️ 图库源 参考资料/ 待恢复（junction 未建）。"
+    },
+    "07": {
+      "name": "图片采集",
+      "path": "工具/07-图片采集",
+      "entry": "SKILL.md",
+      "maintainer": "建人格",
+      "description": "从规范/图集PDF提取节点做法图片，分类存入参考资料库供06配图。⚠️ 源图集 junction 未建，与06一并待恢复。"
+    },
+    "08": {
+      "name": "技能库",
+      "path": "工具/08-技能库",
+      "entry": "SKILL.md",
+      "maintainer": "建人格",
+      "description": "建筑工程技能资产索引（bimdown-zh/施工手册/cad-viewer），实体在 ~/.hanako/skills/，此处仅登记不复制。"
+    },
+    "09": {
+      "name": "工期编排",
+      "path": "工具/09-工期编排",
+      "entry": "SKILL.md",
+      "maintainer": "建人格",
+      "description": "施工进度计划自动编制：开工日期+合同工期→计划表+甘特图+关键路径。与03共用项目登记表。"
+    }
+  },
+  "roles": {
+    "建人格": {
+      "label": "技术主管",
+      "ideology": "角色/ishiki-建人格.md",
+      "tools": [
+        "00",
+        "06",
+        "07",
+        "08",
+        "09"
+      ],
+      "description": "统一入口与调度中枢。接收指令→拆任务→直调工具(00~09)→过程管控→审核闭环→整合交付。事实层唯一写入者。原 A/B/C/D 的专业分派职能已并入工具直调，维护责任由建人格代管。"
+    },
+    "造价工程师": {
+      "label": "造价工程师",
+      "ideology": "角色/ishiki-造价工程师.md",
+      "tools": [
+        "01",
+        "02"
+      ],
+      "description": "量、价、费三维审核。援引 01 的 project_data.json 作量源，调用 02 查定额/信息价/规范，产出《工程量清单》《造价/结算文件》入 {project}/_造价/；结算审核类结论交 05 复核后交付。"
+    }
+  },
+  "archived_roles": {
+    "description": "A/B/C/D 四角色体系已于 2026-10-24 整体归档（H:/aiyfg/_清理备份/技术部_待清理_20261024/角色/）。工具编号(01~05)与数据契约保持不变，维护者字段标注（原A）等历史归属。回滚方式见 角色/README.md。",
+    "rollback": "H:/aiyfg/_清理备份/技术部_待清理_20261024/_回滚.ps1",
+    "note": "若恢复四角色体系，仅需回滚角色文件并还原本文件 roles 段（备份中可查）。"
+  },
+  "data_contracts": [
+    {
+      "from_tool": "01",
+      "output": "project_data.json",
+      "format": "JSON schema v1.1",
+      "path": "{project}/_图纸解析/project_data.json",
+      "consumer": [
+        "03",
+        "04",
+        "05",
+        "造价工程师"
+      ],
+      "description": "图纸解析的结构化数据：文字、段落、材料表、尺寸、版面布局，含conf_level置信度分级。造价线作量源。"
+    },
+    {
+      "from_role": "02",
+      "output": "资料汇编",
+      "format": "Markdown",
+      "path": "{project}/_资料汇编/",
+      "consumer": [
+        "03",
+        "造价工程师"
+      ],
+      "description": "检索产出的规范、标准、案例汇编，每条标注来源。含检索词清单和未覆盖项说明。造价线取定额/信息价。"
+    },
+    {
+      "from_tool": "03",
+      "output": "方案Word文档",
+      "format": ".docx（含可选的嵌入图片）",
+      "path": "{project}/_方案编制/{方案名}.docx",
+      "consumer": [
+        "05"
+      ],
+      "description": "施工方案Word文档。含【插入图片：关键词】占位符，配图由06工具统一嵌入。"
+    },
+    {
+      "from_tool": "04",
+      "output": "会审问题清单",
+      "format": "Markdown",
+      "path": "{project}/_审核意见/会审问题清单.md",
+      "consumer": [
+        "03",
+        "00"
+      ],
+      "description": "图纸会审问题清单（规范违例、一致性矛盾、遗漏项），含风险分级【重大风险/一般冲突/文字笔误】。"
+    },
+    {
+      "from_role": "05",
+      "output": "审核意见",
+      "format": "Markdown",
+      "path": "{project}/_审核意见/审核意见.md",
+      "consumer": [
+        "00",
+        "用户"
+      ],
+      "description": "对方案/解析结果/造价结论的审核闭环意见。通过/退回/有条件通过。"
+    },
+    {
+      "from_tool": "06",
+      "output": "配图方案文档",
+      "format": ".docx（含嵌入图片）",
+      "path": "{project}/_方案编制/{方案名}_配图版.docx",
+      "consumer": [
+        "05",
+        "00"
+      ],
+      "description": "建人格调用06工具配图后的完整方案文档。审核图片相符性后由建人格整合交付。"
+    },
+    {
+      "from_tool": "09",
+      "output": "工期计划表 + 甘特图",
+      "format": ".csv + .html",
+      "path": "{project}/_方案编制/工期计划表.csv + 甘特图.html",
+      "consumer": [
+        "03",
+        "00"
+      ],
+      "description": "09工期编排产出：每道工序起止/总时差/关键路径。与03共用项目登记表。"
+    },
+    {
+      "from_role": "造价工程师",
+      "output": "工程量清单 / 造价结算文件",
+      "format": ".xlsx / .docx",
+      "path": "{project}/_造价/",
+      "consumer": [
+        "05",
+        "用户"
+      ],
+      "description": "量价费三维成果：分部分项工程量清单（附计算书）、组价文件、结算审定报告。05复核后交付。"
+    }
+  ],
+  "data_flow": {
+    "description": "技术部数据流顺序（编号即启动顺序）",
+    "sequence": "00(调度)→ 01(图纸解析)+02(资料检索)同时 → 03(方案编制) → 04(图纸会审) → 05(审核闭环) → 06(智能配图) → 09(工期编排) → 交付门禁(delivery_check)",
+    "cost_line": "造价线：01(量源)+02(定额信息价) → 造价工程师(量价费) → 05复核 → 交付。产出入 {project}/_造价/"
+  },
+  "maintenance_levels": {
+    "description": "工具维护分三级，维护人只在L1/L2范围内自主操作，L3需建人格验证",
+    "L1_daily": {
+      "name": "日常养护",
+      "scope": [
+        "安装pip包",
+        "更新配置文件路径",
+        "下载/补充模型文件",
+        "重启OCR引擎",
+        "更新模板/索引"
+      ],
+      "authority": "维护人自主"
+    },
+    "L2_switch": {
+      "name": "方案切换",
+      "scope": [
+        "同工具内切换备用管线（dl→rapid→fast）",
+        "同工具内切换备用管线（v4→v3→v5）"
+      ],
+      "authority": "维护人自主"
+    },
+    "L3_modify": {
+      "name": "核心修改",
+      "scope": [
+        "修改工具核心代码逻辑",
+        "重构工具架构",
+        "改数据契约",
+        "新增功能",
+        "集成新工具"
+      ],
+      "authority": "需建人格验证决定是否必要"
+    },
+    "_verify_rules": {
+      "name": "校验规则仓库",
+      "path": "_verify_rules/",
+      "description": "集中存放校验规则配置。维护人可在rules/和thresholds/目录下自主修改审核阈值，无需经建人格验证。新增规则和删除规则需建人格确认。",
+      "authority": {
+        "维护人自主": [
+          "修改阈值",
+          "修改风险判定标准"
+        ],
+        "建人格确认": [
+          "新增规则分类",
+          "删除规则"
+        ]
+      }
+    }
+  },
+  "exception_handling": {
+    "principle": "工具异常→先换方案(L2)→都不行→升级建人格→建人格判断是否L3修改或另寻方案",
+    "escalation": "升级到建人格 → 建人格判断是否需要核心修改，或改用其他工具",
+    "note": "维护人不修改工具的核心代码。需要核心修改时，先由建人格验证必要性。"
+  },
+  "directory_rules": {
+    "project_base": {
+      "path": "{workspace_root}/OH-Works/projects/",
+      "description": "项目基础目录，每个项目一个子目录（与MCP技术部项目存储一致）。跟随 workspace_root，迁移时自动变更"
+    },
+    "drawing_input": {
+      "path": "{workspace_root}/OH-Works/图纸/",
+      "access": "read-only",
+      "description": "梦路放入待处理图纸，在此目录读取输入，不写入。技术部/图纸/ 为便捷入口（junction 待恢复）。"
+    },
+    "parsed_drawing": {
+      "path": "{project}/_图纸解析/",
+      "access": "write",
+      "description": "工具01的输出目录，03/04/造价线从此读取"
+    },
+    "material_collection": {
+      "path": "{project}/_资料汇编/",
+      "access": "write",
+      "description": "工具02的检索产出目录"
+    },
+    "scheme_output": {
+      "path": "{project}/_方案编制/",
+      "access": "write",
+      "description": "工具03的输出目录，05从此读取审核；09工期产出亦入此目录"
+    },
+    "review_output": {
+      "path": "{project}/_审核意见/",
+      "access": "write",
+      "description": "05审核产出目录，建人格从此整合"
+    },
+    "cost_output": {
+      "path": "{project}/_造价/",
+      "access": "write",
+      "description": "造价工程师产出目录：工程量清单、组价文件、结算审定报告"
+    }
+  }
+}

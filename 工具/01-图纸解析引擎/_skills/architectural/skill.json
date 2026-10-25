@@ -1,0 +1,31 @@
+{
+  "name": "architectural",
+  "label": "建筑专业技能包",
+  "version": "1.0",
+  "description": "识别建筑构件（房间/门窗/楼梯/电梯），生成建筑场景图",
+  "author": "技术部",
+  "trigger": {
+    "mode": "auto",
+    "patterns": [
+      "M\\d{3,4}", "C\\d{3,4}", "FM\\w+",
+      "TLM\\d+", "LC\\d+", "MLC\\d+",
+      "\\d+层平面图", "立面图", "剖面图", "建施"
+    ],
+    "min_matches": 3,
+    "keywords": [
+      "房间", "客厅", "卧室", "厨房", "卫生间", "阳台",
+      "楼梯", "电梯", "门窗", "消防", "前室", "走道",
+      "架空", "庭院", "屋面", "无障碍",
+      "平面图", "立面图", "剖面图", "建施"
+    ]
+  },
+  "scripts": {
+    "scene_graph": "scene_graph_builder.js",
+    "door_window_table": "door_window_parser.js"
+  },
+  "outputs": [
+    "_scene_graph.json",
+    "_door_window_table.json"
+  ],
+  "dependencies": ["node"]
+}

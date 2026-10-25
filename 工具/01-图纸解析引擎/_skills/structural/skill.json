@@ -1,0 +1,27 @@
+{
+  "name": "structural",
+  "label": "结构专业技能包",
+  "version": "1.0",
+  "description": "识别结构构件（KZ/KL/GBZ等），生成场景图和梁配筋表",
+  "author": "技术部",
+  "trigger": {
+    "mode": "auto",
+    "patterns": [
+      "KL\\d+", "KZ\\d+", "L\\d+", "GBZ\\d+", 
+      "YBZ\\d+", "LL\\d+", "WKL\\d+", "XL\\d+",
+      "KZL\\d+", "GZ\\d+", "AZ\\d+"
+    ],
+    "min_matches": 5,
+    "keywords": ["梁配筋", "墙柱", "板配筋", "结构平面", "柱定位"]
+  },
+  "scripts": {
+    "scene_graph": "scene_graph_builder.js",
+    "beam_table": "table_parser_v2.js",
+    "skeleton": "structural_skeleton.js"
+  },
+  "outputs": [
+    "_scene_graph.json",
+    "_beam_table.json"
+  ],
+  "dependencies": ["node"]
+}

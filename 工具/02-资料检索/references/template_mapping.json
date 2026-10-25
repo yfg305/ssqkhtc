@@ -1,0 +1,577 @@
+{
+  "schema_version": "2.1",
+  "description": "项目信息登记表字段映射（v2.1：新增图纸编号/比例/日期，来自 title_block VLM）",
+  "notes": [
+    "key = project_info.json 中的字段路径，如 project.total_area / structure.pile_type",
+    "label = 模板中的单元格标签（用包含匹配，标签去掉单位括号后比对）",
+    "type = value(单值) | text(直接文本) | building(单体表) | manual(留空待人工)",
+    "transform: 可选处理，如 add_unit_m2 自动拼单位"
+  ],
+  "mappings": [
+    {
+      "key": "project.name",
+      "label": "项目全称",
+      "type": "value"
+    },
+    {
+      "key": "project.location",
+      "label": "建设地点",
+      "type": "value"
+    },
+    {
+      "key": "project.drawing_date",
+      "label": "图纸日期",
+      "type": "value"
+    },
+    {
+      "key": "project.scale",
+      "label": "图纸比例",
+      "type": "value"
+    },
+    {
+      "key": "project.drawing_code",
+      "label": "图纸编号",
+      "type": "value"
+    },
+    {
+      "key": "project.owner",
+      "label": "建设单位",
+      "type": "value"
+    },
+    {
+      "key": "project.designer",
+      "label": "设计单位",
+      "type": "value"
+    },
+    {
+      "key": "project.surveyor",
+      "label": "勘察单位",
+      "type": "value"
+    },
+    {
+      "key": "project.supervisor",
+      "label": "监理单位",
+      "type": "value"
+    },
+    {
+      "key": "project.contractor",
+      "label": "施工单位",
+      "type": "value"
+    },
+    {
+      "key": "project.total_area",
+      "label": "总建筑面积",
+      "type": "value",
+      "transform": "add_unit_m2"
+    },
+    {
+      "key": "project.site_area",
+      "label": "占地面积",
+      "type": "value",
+      "transform": "add_unit_m2"
+    },
+    {
+      "key": "project.structure_type",
+      "label": "结构形式",
+      "type": "value"
+    },
+    {
+      "key": "project.design_life",
+      "label": "设计使用年限",
+      "type": "value"
+    },
+    {
+      "key": "project.seismic_intensity",
+      "label": "抗震设防烈度",
+      "type": "value"
+    },
+    {
+      "key": "project.seismic_category",
+      "label": "建筑抗震设防类别",
+      "type": "value"
+    },
+    {
+      "key": "project.safety_grade",
+      "label": "结构安全等级",
+      "type": "value"
+    },
+    {
+      "key": "project.fire_grade",
+      "label": "耐火等级",
+      "type": "value"
+    },
+    {
+      "key": "project.duration_days",
+      "label": "合同工期",
+      "type": "value"
+    },
+    {
+      "key": "project.start_date",
+      "label": "开工日期",
+      "type": "value"
+    },
+    {
+      "key": "project.end_date",
+      "label": "竣工日期",
+      "type": "value"
+    },
+    {
+      "key": "project.duration_total",
+      "label": "总工期",
+      "type": "value"
+    },
+    {
+      "key": "project.quality_target",
+      "label": "质量目标",
+      "type": "value"
+    },
+    {
+      "key": "project.safety_target",
+      "label": "安全目标",
+      "type": "value"
+    },
+    {
+      "key": "project.civilized_target",
+      "label": "文明施工目标",
+      "type": "value"
+    },
+    {
+      "key": "project.green_target",
+      "label": "绿色建筑目标",
+      "type": "value"
+    },
+    {
+      "key": "structure.foundation_type",
+      "label": "基础类型",
+      "type": "value"
+    },
+    {
+      "key": "structure.pile_type",
+      "label": "桩基类型",
+      "type": "value"
+    },
+    {
+      "key": "structure.pile_diameter",
+      "label": "桩径",
+      "type": "value",
+      "transform": "add_unit_mm"
+    },
+    {
+      "key": "structure.pile_length",
+      "label": "桩长",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "structure.pile_bearing_capacity",
+      "label": "单桩承载力特征值",
+      "type": "value",
+      "transform": "add_unit_kN"
+    },
+    {
+      "key": "structure.raft_thickness",
+      "label": "筏板厚度",
+      "type": "value",
+      "transform": "add_unit_mm"
+    },
+    {
+      "key": "structure.slab_thickness",
+      "label": "底板厚度",
+      "type": "value",
+      "transform": "add_unit_mm"
+    },
+    {
+      "key": "structure.concrete_foundation",
+      "label": "混凝土强度等级（基础）",
+      "type": "value"
+    },
+    {
+      "key": "structure.concrete_column_wall",
+      "label": "混凝土强度等级（柱/墙）",
+      "type": "value"
+    },
+    {
+      "key": "structure.concrete_beam_slab",
+      "label": "混凝土强度等级（梁/板）",
+      "type": "value"
+    },
+    {
+      "key": "structure.concrete_basement",
+      "label": "混凝土强度等级（地下室）",
+      "type": "value"
+    },
+    {
+      "key": "structure.waterproof_grade",
+      "label": "抗渗等级",
+      "type": "value"
+    },
+    {
+      "key": "structure.rebar_grade",
+      "label": "钢筋级别",
+      "type": "value"
+    },
+    {
+      "key": "structure.rebar_connection",
+      "label": "钢筋连接方式",
+      "type": "value"
+    },
+    {
+      "key": "structure.masonry_material",
+      "label": "砌体材料",
+      "type": "value"
+    },
+    {
+      "key": "structure.mortar_grade",
+      "label": "砂浆强度等级",
+      "type": "value"
+    },
+    {
+      "key": "structure.steel_grade",
+      "label": "钢结构用钢型号",
+      "type": "value"
+    },
+    {
+      "key": "structure.max_span",
+      "label": "最大跨度",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "structure.max_cantilever",
+      "label": "最大悬挑长度",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "structure.transfer_floor",
+      "label": "转换层位置",
+      "type": "value"
+    },
+    {
+      "key": "structure.post_cast_strip",
+      "label": "后浇带位置",
+      "type": "value"
+    },
+    {
+      "key": "structure.deformation_joint",
+      "label": "变形缝位置",
+      "type": "value"
+    },
+    {
+      "key": "structure.first_floor_height",
+      "label": "首层层高",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "structure.standard_floor_height",
+      "label": "标准层层高",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "structure.roofing",
+      "label": "屋面做法",
+      "type": "value"
+    },
+    {
+      "key": "structure.external_wall",
+      "label": "外墙做法",
+      "type": "value"
+    },
+    {
+      "key": "geology.report_name",
+      "label": "勘察报告名称",
+      "type": "value"
+    },
+    {
+      "key": "geology.groundwater_depth",
+      "label": "地下水位埋深",
+      "type": "value",
+      "transform": "add_unit_m"
+    },
+    {
+      "key": "geology.groundwater_type",
+      "label": "地下水类型",
+      "type": "value"
+    },
+    {
+      "key": "geology.site_class",
+      "label": "场地类别",
+      "type": "value"
+    },
+    {
+      "key": "geology.seismic_acceleration",
+      "label": "设计基本地震加速度",
+      "type": "value"
+    },
+    {
+      "key": "geology.seismic_group",
+      "label": "设计地震分组",
+      "type": "value"
+    },
+    {
+      "key": "geology.characteristic_period",
+      "label": "特征周期",
+      "type": "value",
+      "transform": "add_unit_s"
+    },
+    {
+      "key": "geology.bearing_capacity",
+      "label": "地基承载力特征值",
+      "type": "value",
+      "transform": "add_unit_kPa"
+    },
+    {
+      "key": "geology.pile_bearing_layer",
+      "label": "桩端持力层",
+      "type": "value"
+    },
+    {
+      "key": "geology.liquefaction",
+      "label": "液化判别",
+      "type": "value"
+    },
+    {
+      "key": "geology.corrosion",
+      "label": "腐蚀性评价",
+      "type": "value"
+    },
+    {
+      "key": "mep.water_supply",
+      "label": "给水系统形式",
+      "type": "value"
+    },
+    {
+      "key": "mep.drainage",
+      "label": "排水系统形式",
+      "type": "value"
+    },
+    {
+      "key": "mep.fire_water",
+      "label": "消防给水系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.rainwater",
+      "label": "雨水系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.pipe_material",
+      "label": "管材类型",
+      "type": "value"
+    },
+    {
+      "key": "mep.power_load_grade",
+      "label": "供电负荷等级",
+      "type": "value"
+    },
+    {
+      "key": "mep.substation_location",
+      "label": "变配电室位置",
+      "type": "value"
+    },
+    {
+      "key": "mep.switch_cabinet",
+      "label": "高低压配电柜",
+      "type": "value"
+    },
+    {
+      "key": "mep.diesel_generator",
+      "label": "柴油发电机",
+      "type": "value"
+    },
+    {
+      "key": "mep.lightning_grade",
+      "label": "防雷等级",
+      "type": "value"
+    },
+    {
+      "key": "mep.weak_current",
+      "label": "弱电系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.ac_system",
+      "label": "空调系统形式",
+      "type": "value"
+    },
+    {
+      "key": "mep.ventilation",
+      "label": "通风系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.smoke_exhaust",
+      "label": "防排烟系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.chiller_room",
+      "label": "制冷机房位置",
+      "type": "value"
+    },
+    {
+      "key": "mep.fire_system",
+      "label": "消防系统形式",
+      "type": "value"
+    },
+    {
+      "key": "mep.fire_tank_location",
+      "label": "消防水池位置",
+      "type": "value"
+    },
+    {
+      "key": "mep.fire_pump_room",
+      "label": "消防水泵房",
+      "type": "value"
+    },
+    {
+      "key": "mep.sprinkler",
+      "label": "喷淋系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.fire_alarm",
+      "label": "火灾报警系统",
+      "type": "value"
+    },
+    {
+      "key": "mep.intelligent",
+      "label": "智能化系统内容",
+      "type": "value"
+    },
+    {
+      "key": "environment.road",
+      "label": "场地周边道路情况",
+      "type": "value"
+    },
+    {
+      "key": "environment.adjacent_buildings",
+      "label": "周边既有建筑",
+      "type": "value"
+    },
+    {
+      "key": "environment.underground_pipes",
+      "label": "地下管线分布",
+      "type": "value"
+    },
+    {
+      "key": "environment.usable_area",
+      "label": "施工可用地面积",
+      "type": "value",
+      "transform": "add_unit_m2"
+    },
+    {
+      "key": "environment.site_entrance",
+      "label": "施工出入口位置",
+      "type": "value"
+    },
+    {
+      "key": "environment.fence",
+      "label": "围墙范围",
+      "type": "value"
+    },
+    {
+      "key": "environment.obstacles",
+      "label": "场地内障碍物",
+      "type": "value"
+    },
+    {
+      "key": "environment.neighboring_plot",
+      "label": "相邻地块情况",
+      "type": "value"
+    },
+    {
+      "key": "materials.concrete_supply",
+      "label": "混凝土供应方式",
+      "type": "value"
+    },
+    {
+      "key": "materials.rebar_supply",
+      "label": "钢筋供应方式",
+      "type": "value"
+    },
+    {
+      "key": "materials.formwork",
+      "label": "模板体系",
+      "type": "value"
+    },
+    {
+      "key": "materials.scaffold",
+      "label": "脚手架体系",
+      "type": "value"
+    },
+    {
+      "key": "materials.external_scaffold",
+      "label": "外脚手架形式",
+      "type": "value"
+    },
+    {
+      "key": "materials.formwork_turns",
+      "label": "模板周转次数",
+      "type": "value"
+    },
+    {
+      "key": "materials.block_supply",
+      "label": "加气块/砖供应",
+      "type": "value"
+    },
+    {
+      "key": "buildings",
+      "label": "单体建筑信息",
+      "type": "building"
+    }
+  ],
+  "manual_fields": [
+    "监理单位",
+    "施工单位",
+    "合同工期",
+    "开工日期",
+    "竣工日期",
+    "总工期",
+    "质量目标",
+    "安全目标",
+    "文明施工目标",
+    "绿色建筑目标",
+    "施工用电容量",
+    "变压器位置",
+    "施工用水管径",
+    "供水接驳点位置",
+    "排水接驳点",
+    "办公区位置及面积",
+    "生活区位置及面积",
+    "钢筋加工棚位置",
+    "木工加工棚位置",
+    "材料堆场位置",
+    "现场道路布置",
+    "大门位置及数量",
+    "塔吊型号及数量",
+    "塔吊臂长",
+    "塔吊基础形式",
+    "施工升降机型号及数量",
+    "汽车吊吨位",
+    "混凝土泵车",
+    "挖机数量",
+    "项目经理",
+    "技术负责人",
+    "施工员",
+    "质量员",
+    "安全员",
+    "资料员",
+    "劳务分包单位",
+    "高峰期施工人数",
+    "劳动力组织方式",
+    "是否需要BIM方案",
+    "是否有装配式建筑",
+    "是否有钢结构",
+    "是否有幕墙工程",
+    "是否有精装修",
+    "是否有电梯",
+    "是否有光伏/绿建",
+    "是否有市政管网接驳",
+    "是否需专家论证",
+    "其他特殊要求"
+  ]
+}

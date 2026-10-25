@@ -1,0 +1,187 @@
+{
+  "version": "2.8",
+  "updated": "2026-10-25 12:00",
+  "description": "技术部工具体系状态记录",
+  "events": [
+    {
+      "time": "2026-10-25 12:00",
+      "from": "建人格",
+      "action": "v2.8 体系对齐：双角色体系 + 文档全线一致化",
+      "detail": "按 2026-10-24 归档决定全面对齐：config roles 统一为「建人格+造价工程师」，A/B/C/D 转为工具维护历史标注（建人格代管）；tool_catalog 补登记 08-技能库/09-工期编排；data_contracts 补 09 工期产出与造价线；directory_rules 补 _造价/。文档层（README/工作原理/使用手册/快速上手/工具README/00-SKILL/项目骨架/养护速查/故障表/术语表/数据安全）同步对齐。脚本修复：check_workspace 控制台编码崩溃、run_workflow 读 ROOT.env + 补 06 阶段 + init 补 _事实层、delivery_check 转义警告。核实 GB/T 50502-2025 不存在（现行仍为 2009，2024-10 才发起修订征集），模板中的 2025 引用属幻觉传播，白名单以 2009 为准。"
+    },
+    {
+      "time": "2026-10-24 全天",
+      "from": "建人格",
+      "action": "技术部大清理 + 系统性修复",
+      "detail": "清理归档 98 项垃圾/一次性脚本/过期索引/旧角色稿到 _清理备份/技术部_待清理_20261024/（可回滚）。修复：01→03 断链（新建 build_full_project_data.py）、build_context 类型容错、run_workflow 11 阶段补齐、C1 置信度虚高、规范自检形同虚设（GB/T 不识别+前缀误命中）、提示词编造示例、02 补 SKILL.md、go-cad 图层句柄还原（未分类 75.4%→4.2%）。端到端实测：fl1.dwg→01→02→03d→03（幕墙方案 9 章 33765 字）→09→04 全链路 rc=0。遗留待办：GB/T 50502 版本矛盾（本次已核实）、空壳模板 10 个、05/06/07 按用户要求未修。详见 _清理备份/技术部_待清理_20261024/_修复记录_20261024.md"
+    },
+    {
+      "time": "2026-10-24 下午",
+      "from": "建人格",
+      "action": "A/B/C/D 四角色体系归档，双角色体系确立",
+      "detail": "角色/ 归档 ishiki-A~D 及四个工作档案、ishiki-Hanako、模型分配方案.md；保留 建人格+造价工程师。配套归档 team-work-archive 技能。回滚：_清理备份/技术部_待清理_20261024/_回滚.ps1"
+    },
+    {
+      "time": "2026-09-20",
+      "from": "建人格",
+      "action": "MCP 技术部连接器修复上线",
+      "detail": "server.py（395行→24.5KB 九工具）用完整 python 路径重配启动成功，stdio JSON-RPC 零依赖。九个工具：init_project / run_workflow / parse_drawing / parse_drawing_directory / search_specs / audit_project / delivery_check / get_project_status / list_projects。解释器继承 sys.executable 绕开 python 不在 PATH 的历史坑。MCP技术部/ 目录留存 golden 配置备份。server.py草案.md 使命完成，标注归档。"
+    },
+    {
+      "time": "2026-08-12 19:00",
+      "from": "建人格",
+      "action": "团队自推进整合：server.py草案 + 接口契约汇总",
+      "detail": "梦路不在期间，A/B/C/D四角色自推进完成接口契约定稿：01图纸解析(input:图纸路径+项目名→project_data.json+C1/C2/C3分级)、02资料检索(input:query+type+region+need_status_check→规范信息+状态核查+差异点)、03方案编制(input:project_name+input_data+template_path+output_path+chapters→Word文档+填入情况+图片状态)。D准备6条验收测试用例。整合成server.py草案.md存放于_配置目录。关键发现：server.py已存在（395行），MCP stopped根因是python路径配置问题，非文件缺失。修复方向：修正MCP配置中的python命令。"
+    },
+    {
+      "time": "2026-08-10 21:30",
+      "from": "Hanako+建人格",
+      "action": "智能配图三通道 + VLM 确认（v2.3）",
+      "detail": "配图三通道：图库→图集(大模型定位页码)→网络(多引擎+VLM确认)；图集通道加 VLM 确认防错图；三通道实测连墙件：图库无/图集不准(VLM拒绝)/网络精准(连墙件2步3跨)；修复 md_to_docx 单文件 bug；细部做法图集从 F 盘恢复 14 册"
+    },
+    {
+      "time": "2026-08-10 20:30",
+      "from": "Hanako+建人格",
+      "action": "方案生成架构重构：通用引擎+模板库（v2.3）",
+      "detail": "废弃每方案一脚本模式；新建 scheme_generator.py 通用引擎 + references/方案模板/ 12 个 JSON 模板（施组/深基坑/高支模/脚手架/塔吊等）；--all 联动 scheme_trigger 一键生成全部（实测塔吊51K字+施组46K字）；01 vl_api 统一到 _配置/llm_api.json；外墙脚手架专项方案完成（60.3m>50m 需专家论证）"
+    },
+    {
+      "time": "2026-08-10 19:00",
+      "from": "Hanako+建人格",
+      "action": "03 内容生成引擎 + 防复发沉淀（v2.3）",
+      "detail": "新增 content_generator.py（LLM 逐章生成，Agnes-2.5-flash 主 + OpenCode Go 备自动切换）；S2地块施组实战 93 页；自检拦截已废止规范并替换现行版（JGJ/T 130-2024 等）；NON_SPEC 排除设备型号误报；清单外引用降级警告；有效规范清单现行版重建（75+17 条）；SKILL.md 新增防复发问题清单（5 类 22 条）"
+    },
+    {
+      "time": "2026-08-10 17:30",
+      "from": "Hanako+建人格",
+      "action": "03 方案编制流水线全面升级（v2.2）",
+      "detail": "D 双版本输出（md_to_docx --dual：内部版带来源标注/交付版去标注可对外）；A 大纲规范升级（GB/T 50502 现行版为 2009 + scheme_trigger 危大触发判定含专家论证级别）；B 验证增强（scheme_selfcheck 7项：新增大纲完整/规范版本/危大触发/参数溯源）；C 计算闭环（calc_check：高支模立杆验算/步距上限/混凝土强度）；参考索引重建（技术部/参考资料单一来源，文本层优先免Tesseract）"
+    },
+    {
+      "time": "2026-08-10 16:10",
+      "from": "Hanako+建人格",
+      "action": "登记表模板清理 + 使用说明",
+      "detail": "模板占位假数据清理（单位类纯数字 123/456/789 等 10 处清空，真实参数 27 处保留）；模板单一来源确认（03 权威，02 引用）；新增《项目登记表智能填写-使用说明.md》（智能能力/数据来源/启动方式/输出文件）"
+    },
+    {
+      "time": "2026-08-10 15:30",
+      "from": "Hanako+建人格",
+      "action": "登记表工具升级（02 提取+填表 v2.1）",
+      "detail": "修 P0（02 缺登记表模板→补齐自包含）；P1 质量：is_good_value 置信度过滤+乱码检测、单位名称截断补全（normalize_org_name）、表格行乱码过滤、围墙误提取修复；P2 联动：title_block VLM（图名/图号/比例/日期/单位）消费进 project_info，VLM 读取真实单位成功（珠海市香洲区三溪科创城发展中心，绕开 OCR 乱字）；映射表 97→100 条；02/03 双份同步"
+    },
+    {
+      "time": "2026-08-10 14:50",
+      "from": "Hanako+建人格",
+      "action": "标题栏 VLM 接入 Agnes（agnes-2.0-flash）",
+      "detail": "实测 agnes-image-2.1-flash 纯生成不支持看图；agnes-2.0-flash 多模态支持图像输入。vl_api 切换至 Agnes（/v1 路径），修复 UA 兼容（无 UA→403 自动带 UA 重试）、main.py 传完整路径。端到端 source=rules+vlm"
+    },
+    {
+      "time": "2026-08-10 10:20",
+      "from": "Hanako+建人格",
+      "action": "图纸解析引擎 Tier2 升级（v2.10）",
+      "detail": "U4 DocLayout-YOLO 版面分析（YOLOv10，table 0.98）；U3 SLANet 表格识别（rapid_table，HTML 输出）；U5 标题栏识别（规则+VLM 双模式，图名/图号/比例/日期）；新增 title_block.py、vl_api 配置"
+    },
+    {
+      "time": "2026-08-10 09:20",
+      "from": "Hanako+建人格",
+      "action": "图纸解析引擎升级（v2.9）",
+      "detail": "调研驱动升级：新增 v6 模式（PP-OCRv6 rapidocr onnx 直连，精度最高）；DXF 表格网格线检测（extract_table_grid，做法表单元格级还原）；四模式 OCR（v6/dl/rapid/fast）+ 表格三级识别"
+    },
+    {
+      "time": "2026-08-10 09:05",
+      "from": "Hanako+建人格",
+      "action": "图纸解析引擎 01 深度修复（v2.8）",
+      "detail": "PDF 管线全面修复：装齐 pymupdf/onnxruntime/opencv；实现 DocAnalyzer/LayoutAnalyzer/TextDetector/TextRecognizer（deepdoc DL 模式真实落地）；修复 verify_base 空转（classify_entities）；修复 merge_paragraphs bbox 格式；_path_util 项目路径修正。三模式实测通过"
+    },
+    {
+      "time": "2026-08-10 08:35",
+      "from": "Hanako+建人格",
+      "action": "系统理顺（v2.7）",
+      "detail": "版本统一至v2.7、路径指引修正（配置/README/使用手册）、清理旧测试数据与空壳脚本（preflight_check.py、install_deps.bat、_临时测试残留、__pycache__）"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "from": "建人格",
+      "action": "全工具迭代优化升级（P0全量落地）",
+      "detail": "基于《00~05全工具迭代优化需求清单》完成10项P0优化升级，详见operations"
+    }
+  ],
+  "operations": [
+    {
+      "time": "2026-07-25 10:40~11:40",
+      "operator": "ABCD群聊自组织",
+      "action": "数据验证管线体系建立（三层防线）",
+      "detail": "A出管线后PDF验证→B规范双标注→C常识核校→D PDF抽检+B标注辅助。详见各角色规则默契.md更新（2026-07-25）。标记待实战验证，跑完一轮回检后微调。"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "⑦ 校验规则独立目录拆分",
+      "detail": "新建 _verify_rules/ 目录，含schema/ thresholds/ 子目录，审核方可自主修改审核阈值"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "⑨ 工具启动前置自检脚本",
+      "detail": "新建 preflight_check.py，启动时检测Python依赖、关键路径、F盘索引、项目目录完整性（后于v2.7清理，功能由 check_workspace.py 覆盖）"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "① JSON Schema自动校验",
+      "detail": "01/main.py 新增 validate_against_schema()，解析后自动校验project_data.json字段完整性，缺失标L3"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "② 解析完成自动执行校验",
+      "detail": "01/main.py save_results 中新增 auto_verify()，解析后自动调用verify_base生成校验报告"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "④ 断点哈希校验",
+      "detail": "03/scripts/hash_check.py 新建，断点续传时自动比对project_data.json/有效规范清单的MD5哈希"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "⑤ 内置方案自检脚本",
+      "detail": "03/scripts/scheme_selfcheck.py 新建，校验图纸参数匹配度、规范编号有效性、尺寸逻辑、图片占位"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "③ 会审报告关联置信度",
+      "detail": "04/生成会审表.py 增强，自动读取project_data.json的L1/L2/L3数据，L3≥15%强制标注可信度不足"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "⑧ Excel会审表一键导出",
+      "detail": "04/生成会审表.py 增强，新增数据质量汇总sheet、图纸名称自动匹配、多格式兼容解析"
+    },
+    {
+      "time": "2026-07-11 17:36",
+      "operator": "建人格",
+      "action": "⑥ 交付门禁脚本增强",
+      "detail": "delivery_check.py 新增 check_spec_references() 和 check_drawing_consistency()，含规范校验和图纸一致性校验"
+    }
+  ],
+  "dependencies": {
+    "installed": [
+      "openpyxl 3.1.5",
+      "pymupdf 1.28.2",
+      "python-docx 1.2.0",
+      "Pillow 12.3.0",
+      "ezdxf 1.4.4",
+      "opencv-python 5.0.0.93",
+      "onnxruntime 1.30.0",
+      "rapidocr-onnxruntime 1.4.4",
+      "numpy 2.5.3",
+      "shapely 2.1.2"
+    ],
+    "needs_install": [],
+    "note": "2026-10-25 实测确认：技术部流水线全部 Python 依赖已装齐（Python 3.12 @ C:/Users/Administrator/AppData/Local/Programs/Python/Python312）。离线安装包见 _依赖离线包/。"
+  }
+}

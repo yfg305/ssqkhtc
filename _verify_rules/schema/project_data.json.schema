@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "project_data.json Schema v1.2",
+  "description": "图纸解析引擎产出数据的字段规范（对齐 build_standard_result 实际输出形态）。缺失字段自动标记L3置信度。",
+  "type": "object",
+  "required": ["project", "schema_version", "texts"],
+
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "项目名称（图纸文件名/项目名）"
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "输出格式版本，当前 1.1"
+    },
+    "source": {
+      "type": "object",
+      "description": "数据来源",
+      "properties": {
+        "path": { "type": "string" },
+        "type": { "type": "string", "enum": ["dxf", "pdf", "dwg", "unknown"] }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "解析元信息（实体数/图层数/置信度等）",
+      "properties": {
+        "entity_count": { "type": "integer" },
+        "layer_count": { "type": "integer" },
+        "text_count": { "type": "integer" },
+        "conf_level": { "type": "string", "enum": ["C1", "C2", "C3"] },
+        "pages": { "type": "integer" }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "description": "提取的全部文字实体（含图层/坐标/置信度）",
+      "items": {
+        "type": "object",
+        "required": ["text", "type"],
+        "properties": {
+          "type": { "type": "string", "enum": ["text", "label", "title_block", "table", "material"] },
+          "text": { "type": "string" },
+          "layer": { "type": "string" },
+          "bbox": { "type": "array", "items": { "type": "number" } },
+          "page_index": { "type": "integer" },
+          "conf_level": { "type": "string", "enum": ["L1", "L2", "L3", "C1", "C2", "C3"] }
+        }
+      }
+    },
+    "paragraphs": {
+      "type": "array",
+      "description": "合并后的设计说明段落",
+      "items": { "type": "string" }
+    },
+    "tables": {
+      "type": "array",
+      "description": "检测到的表格（bbox坐标重建）",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "headers": { "type": "array", "items": { "type": "string" } },
+          "rows": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "description": "材料做法数据（编号/名称/规格/位置）",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "spec": { "type": "string" },
+          "location": { "type": "string" }
+        }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "description": "尺寸标注",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": { "type": "string" },
+          "text": { "type": "string" },
+          "layer": { "type": "string" }
+        }
+      }
+    },
+    "layout": {
+      "type": "array",
+      "description": "PDF 版面分析结果（OCR模式）"
+    },
+    "_schema_issues": {
+      "type": "object",
+      "description": "Schema校验失败时的字段缺失标记"
+    }
+  }
+}

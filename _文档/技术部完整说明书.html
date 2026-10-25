@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技术部完整说明书 v3.0</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #2a2622;
+    --sub: #6b6158;
+    --line: #e5e0d6;
+    --brand: #1B365D;
+    --brand2: #4472C4;
+    --accent: #b8860b;
+    --ok: #2e7d32;
+    --warn: #c62828;
+    --code-bg: #1e1e2e;
+    --code-ink: #e8e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'Microsoft YaHei', serif;
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  /* ── 布局 ── */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 280px; flex-shrink: 0;
+    background: var(--brand);
+    color: #e8ecf5;
+    padding: 28px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .sidebar .logo {
+    padding: 0 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+    margin-bottom: 16px;
+  }
+  .sidebar .logo h1 { font-size: 19px; font-weight: 600; letter-spacing: 2px; }
+  .sidebar .logo p { font-size: 12px; opacity: .7; margin-top: 4px; letter-spacing: 1px; }
+  .sidebar nav a {
+    display: block; color: #c8d2e4;
+    text-decoration: none; padding: 7px 24px;
+    font-size: 13.5px; border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .sidebar nav a.lv2 { padding-left: 40px; font-size: 12.5px; opacity: .85; }
+  .sidebar nav a.active { border-left-color: var(--accent); background: rgba(255,255,255,.1); color: #fff; }
+
+  .main { flex: 1; padding: 40px 56px 80px; max-width: 1080px; min-width: 0; }
+
+  /* ── 标题层级 ── */
+  h1.hero {
+    font-size: 30px; font-weight: 600; color: var(--brand);
+    letter-spacing: 2px; padding-bottom: 14px;
+    border-bottom: 2px solid var(--brand); margin-bottom: 8px;
+  }
+  .subtitle { color: var(--sub); font-size: 14px; margin-bottom: 36px; }
+  h2 {
+    font-size: 22px; font-weight: 600; color: var(--brand);
+    margin: 48px 0 16px; padding-top: 8px;
+    border-top: 1px solid var(--line); padding-top: 28px;
+  }
+  h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  h3 { font-size: 17px; font-weight: 600; color: var(--brand2); margin: 28px 0 10px; }
+  h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 20px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 4px 0; }
+
+  /* ── 卡片/表格 ── */
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 18px 22px; margin: 14px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 13.5px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  }
+  th {
+    background: var(--brand); color: #fff; font-weight: 500;
+    padding: 9px 12px; text-align: left; font-size: 13px; letter-spacing: .5px;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #faf9f6; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ── 代码块 ── */
+  code {
+    background: #ece9e2; padding: 2px 6px; border-radius: 3px;
+    font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    padding: 16px 20px; border-radius: 8px; overflow-x: auto;
+    font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px;
+    line-height: 1.6; margin: 12px 0;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .hl { color: #7ee787; }  /* green */
+  .hlb { color: #79c0ff; } /* blue */
+  .hlc { color: #8b949e; } /* comment */
+
+  /* ── 徽章/标签 ── */
+  .tag {
+    display: inline-block; padding: 1px 10px; border-radius: 10px;
+    font-size: 12px; font-weight: 500; margin-right: 6px;
+  }
+  .tag-a { background: #e3f2fd; color: #1565c0; }
+  .tag-b { background: #e8f5e9; color: #2e7d32; }
+  .tag-c { background: #fff3e0; color: #e65100; }
+  .tag-d { background: #fce4ec; color: #c2185b; }
+  .tag-h { background: #ede7f6; color: #4527a0; }
+  .tag-num { background: #ece9e2; color: #444; }
+  .badge-ok { color: var(--ok); font-weight: 600; }
+  .badge-warn { color: var(--warn); font-weight: 600; }
+  .badge-todo { color: var(--accent); font-weight: 600; }
+
+  /* ── 提示框 ── */
+  .note {
+    border-left: 4px solid var(--brand2); background: #f0f4fa;
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; font-size: 14px;
+  }
+  .warn-box {
+    border-left: 4px solid var(--warn); background: #fdf0ef;
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; font-size: 14px;
+  }
+  .flow {
+    background: var(--card); border: 1px dashed var(--brand2);
+    border-radius: 8px; padding: 16px 20px; margin: 14px 0;
+    font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; line-height: 1.9;
+  }
+
+  .footer {
+    margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--sub); font-size: 12.5px; text-align: center;
+  }
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .main { padding: 24px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════════ 侧边导航 ═══════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <h1>技术部说明书</h1>
+    <p>ARCHITECTURE &amp; OPERATIONS MANUAL</p>
+  </div>
+  <nav id="nav">
+    <a href="#sec-overview" class="lv1">1 系统概述</a>
+    <a href="#sec-arch" class="lv1">2 核心架构</a>
+    <a href="#sec-dirs" class="lv1">3 目录结构</a>
+    <a href="#sec-roles" class="lv1">4 角色体系</a>
+    <a href="#sec-hanako" class="lv2">4.1 建人格 主管</a>
+    <a href="#sec-roleA" class="lv2">4.2 A 图纸解析员</a>
+    <a href="#sec-roleB" class="lv2">4.3 B 资料员</a>
+    <a href="#sec-roleC" class="lv2">4.4 C 技术员</a>
+    <a href="#sec-roleD" class="lv2">4.5 D 验证员</a>
+    <a href="#sec-tools" class="lv1">5 工具链总览</a>
+    <a href="#sec-t00" class="lv2">5.0 工具 00 工作流</a>
+    <a href="#sec-t01" class="lv2">5.1 工具 01 图纸解析</a>
+    <a href="#sec-t02" class="lv2">5.2 工具 02 资料检索</a>
+    <a href="#sec-t03" class="lv2">5.3 工具 03 方案编制</a>
+    <a href="#sec-t04" class="lv2">5.4 工具 04 图纸会审</a>
+    <a href="#sec-t05" class="lv2">5.5 工具 05 审核闭环</a>
+    <a href="#sec-t06" class="lv2">5.6 工具 06 智能配图</a>
+    <a href="#sec-t07" class="lv2">5.7 工具 07 图片采集</a>
+    <a href="#sec-dataflow" class="lv1">6 数据流与契约</a>
+    <a href="#sec-config" class="lv1">7 配置系统</a>
+    <a href="#sec-flow" class="lv1">8 工作流程</a>
+    <a href="#sec-defense" class="lv1">9 三道防线</a>
+    <a href="#sec-ocr" class="lv1">10 OCR 与降级机制</a>
+    <a href="#sec-autofill" class="lv1">11 自动填表链路</a>
+    <a href="#sec-maint" class="lv1">12 维护三级</a>
+    <a href="#sec-trouble" class="lv1">13 故障排查</a>
+    <a href="#sec-version" class="lv1">14 版本历史</a>
+    <a href="#sec-project" class="lv1">15 项目目录规范</a>
+  </nav>
+</aside>
+
+<!-- ═══════════════ 正文 ═══════════════ -->
+<main class="main">
+
+<h1 class="hero">技术部完整说明书</h1>
+<div class="subtitle">版本 v3.2 ｜ 更新日期 2026-08-02 ｜ 适用于 H:/aiyfg 工作区 ｜ 本文档为网页版</div>
+
+<div class="note" style="border:2px solid #c62828;background:#fdf3f3;padding:14px 18px;margin:16px 0;">
+  <strong>⚠️ 历史版本提示（2026-10-25）</strong>：本说明书成稿于 v2.7/v3.2 时代（2026-08），仍按「A/B/C/D 四角色 + 00~07 工具」表述。
+  <strong>当前体系为 v2.8</strong>：角色已统一为「建人格 + 造价工程师」双角色（四角色于 2026-10-24 归档），工具已扩展至 00~09（新增 08-技能库 / 09-工期编排）。
+  请以 `_文档/技术部工作原理.md` 与 `_文档/技术部使用手册.md`（均为 v2.8）为准，本页仅作历史参考。
+</div>
+
+<!-- ═══════════ 1 系统概述 ═══════════ -->
+<h2 id="sec-overview">1. 系统概述</h2>
+<p>技术部是由 AI 角色和工程工具组成的<strong>虚拟技术团队</strong>，专为工程设计、图纸解析、施工方案编制、图纸会审、现场审核等工程技术工作设计。它运行在 Hanako 平台上，通过 subagent 机制调用 A/B/C/D 四个专业角色，配合 00~07 八个工具完成从图纸到交付物的完整链路。</p>
+
+<div class="card">
+  <h4>核心原则：角色与工具解耦</h4>
+  <p>角色（意识形态，定义"做什么、怎么想"）通过适配配置文件连接工具（技能包，定义"具体怎么干"）。修改工具只改配置文件，角色文件保持稳定。</p>
+  <div class="flow">
+   角色（意识形态） ←→ 适配配置 ←→ 工具（技能包）<br>
+   &nbsp;&nbsp;&nbsp;↑&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↑&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↑<br>
+   做什么、怎么想&nbsp;&nbsp;谁用什么&nbsp;&nbsp;&nbsp;&nbsp;具体怎么干<br>
+   不依赖工具&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;改工具只改配置&nbsp;&nbsp;不依赖角色
+  </div>
+</div>
+
+<div class="note"><strong>本文档说明</strong>：本版（v3.0）基于 2026-08-01 对技术部全部文件的全面审读 + S2 地块实战项目的修正经验编写，覆盖当前真实状态，包括 OCR 触发修复、跨格式降级、自动填表脚本等新增能力。</div>
+
+<!-- ═══════════ 2 核心架构 ═══════════ -->
+<h2 id="sec-arch">2. 核心架构</h2>
+<div class="flow">
+梦路（用户）<br>
+&nbsp;&nbsp;└── 建人格（技术主管 · 统一入口 · 调度中枢 · 事实层唯一写入者）<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 数据层（上游）：A 图纸解析员 + B 资料员<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 交付层（下游）：C 技术员 + D 验证员
+</div>
+
+<h3>2.1 角色-工具映射</h3>
+<table>
+  <tr><th>角色</th><th>主操工具</th><th>定位</th><th>产出</th></tr>
+  <tr><td><span class="tag tag-h">建人格</span>技术主管</td><td>00-技术部工作流</td><td>统一调度、任务拆解、事实层维护、整合交付</td><td>整合报告、状态看板</td></tr>
+  <tr><td><span class="tag tag-a">A</span>图纸解析员</td><td>01-图纸解析引擎 + 04-图纸会审</td><td>读图纸、提取参数、版本比对、图纸会审</td><td>project_data.json、会审清单</td></tr>
+  <tr><td><span class="tag tag-b">B</span>资料员</td><td>02-资料检索 + 自动填表脚本</td><td>查规范、搜资料、规范状态核查、登记表提取</td><td>资料汇编、信息映射表</td></tr>
+  <tr><td><span class="tag tag-c">C</span>技术员</td><td>03-方案编制流水线</td><td>编制施工方案、技术交底</td><td>方案 Word 文档</td></tr>
+  <tr><td><span class="tag tag-d">D</span>验证员</td><td>05-审核闭环 + verify_base.py</td><td>方向预检、中期介入、完整审核</td><td>审核意见（三档）</td></tr>
+</table>
+
+<h3>2.2 数据流主线</h3>
+<div class="flow">
+00(调度) → 01(图纸解析) ──┐<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;02(资料检索) ──┤（同时进行）<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;03(方案编制，含【插入图片】占位符)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;04(图纸会审)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;05(审核验证) → 06(智能配图) → 整合交付
+</div>
+
+<!-- ═══════════ 3 目录结构 ═══════════ -->
+<h2 id="sec-dirs">3. 目录结构</h2>
+<pre><code>H:/aiyfg/
+├── OH-Works/                  <span class="hlc"># 主工作区</span>
+│   ├── 技术部/               <span class="hlc"># ★ 本文档对象：工具+角色+配置（代码库，不存放项目文件）</span>
+│   │   ├── _配置/            <span class="hlc"># 核心配置：ROOT.env / 角色-工具适配.config.json / _STATUS.json</span>
+│   │   ├── _文档/            <span class="hlc"># 使用手册、工作原理、附录（术语/故障排查/数据安全）</span>
+│   │   ├── _verify_rules/    <span class="hlc"># 校验规则仓库：schema/ + thresholds/</span>
+│   │   ├── _模板库/          <span class="hlc"># 输出格式模板 + 养护速查</span>
+│   │   ├── _脚本/            <span class="hlc"># check_workspace / delivery_check / backup_project</span>
+│   │   ├── 工具/             <span class="hlc"># 00~07 工具包</span>
+│   │   ├── 角色/             <span class="hlc"># ishiki-*.md 意识形态 + A/B/C/D 工作档案</span>
+│   │   ├── 项目骨架/         <span class="hlc"># 项目目录模板 + 变更记录模板</span>
+│   │   ├── 图纸/ 成果/ 日志/ 临时/  <span class="hlc"># 业务目录（图纸只读、成果按项目归档、临时随清）</span>
+│   │   └── _临时/            <span class="hlc"># 测试/中间产物暂存区（随时可清）</span>
+│   └── projects/             <span class="hlc"># ★ 项目文件落点（技术部不存放项目数据）</span>
+│       └── {项目名}/         <span class="hlc"># _图纸解析/ _资料汇编/ _方案编制/ _审核意见/ _事实层/ _STATUS.json</span>
+├── 1创建/ 2建/ 3股/ 4视/ 5备份/   <span class="hlc"># 工作台一级目录（固化，不增不减）</span>
+</code></pre>
+
+<div class="warn-box"><strong>重要纪律</strong>：技术部是<strong>代码库</strong>，项目文件（图纸解析成果、登记表等）一律归入 <code>OH-Works/projects/{项目名}/</code>，不写入技术部目录。测试产物放 <code>技术部/_临时/</code> 随时可清。</div>
+
+<!-- ═══════════ 4 角色体系 ═══════════ -->
+<h2 id="sec-roles">4. 角色体系</h2>
+<p>五个角色各自拥有<strong>意识形态文件</strong>（角色/ishiki-*.md，定义核心规则）和<strong>工作档案</strong>（事实档案/避坑清单/规则默契/经验流水，跨会话记忆）。分派任务时 建人格 将档案注入 subagent 上下文。</p>
+
+<h3 id="sec-hanako">4.1 建人格 — 技术主管 <span class="tag tag-h">调度中枢</span></h3>
+<div class="card">
+  <h4>职责</h4>
+  <ul>
+    <li>统一入口：接收梦路指令，拆解任务，匹配工具（00~07）</li>
+    <li>项目初始化：创建项目骨架（_图纸解析/_资料汇编/_方案编制/_审核意见/_事实层/_STATUS.json）</li>
+    <li><strong>事实层唯一写入者</strong>：CURRENT_FACTS.md + 有效规范清单.md，角色完工通知附更新内容</li>
+    <li>分派规则：工具优先 → 无匹配则拆解分派 A/B/C/D</li>
+    <li><strong>配图调度</strong>：C 完成方案后，调度 06-智能配图对全篇插图，交 D 验证图片相符性</li>
+    <li><strong>图片采集调度</strong>：图片库需补充时，调度 07-图片采集从规范图集提取图片分类入库</li>
+    <li>兜底与熔断：兜人不兜工具；单工具故障不阻塞全局</li>
+    <li>交付门禁：运行 delivery_check.py 自动校验</li>
+  </ul>
+  <h4>硬约束</h4>
+  <ul>
+    <li>不直接生产专业内容（除非角色全员掉线且工具可用）</li>
+    <li>D 审核分歧第 3 次由 建人格 裁决</li>
+    <li>L3 修改（改核心代码）需 建人格 验证必要性</li>
+  </ul>
+</div>
+
+<h3 id="sec-roleA">4.2 A — 图纸解析员 <span class="tag tag-a">数据起点</span></h3>
+<div class="card">
+  <h4>职责</h4>
+  <ul>
+    <li>调用 01 工具解析 CAD/PDF 图纸 → 产出 project_data.json</li>
+    <li>调用 04 工具做图纸会审（文本级校核 + 风险分级）</li>
+    <li>版本对比：元信息扫描（图号/图名/版本/日期/比例）触发</li>
+  </ul>
+  <h4>硬约束</h4>
+  <ul>
+    <li>只做提取不做判断，不编造</li>
+    <li>每条输出标注【图号+版次】</li>
+    <li>置信度分级：C1 可直接引用 / C2 需人工复核 / C3 仅供参考</li>
+    <li>工具异常优先换方案（dl→rapid→fast，v4→v3→v5），全崩才升级</li>
+    <li>非标图纸输出备注不卡壳</li>
+    <li><em>（2026-08-01 新增）</em> PDF 正文缺失需标注，不默认图纸无内容</li>
+  </ul>
+</div>
+
+<h3 id="sec-roleB">4.3 B — 资料员 <span class="tag tag-b">检索与提取</span></h3>
+<div class="card">
+  <h4>职责</h4>
+  <ul>
+    <li>检索规范、标准、案例、技术资料；核查规范现行/废止/局部修订状态</li>
+    <li>从图纸解析成果中提取信息（自动填表的前置步骤）</li>
+    <li>工具：内置搜索 + 统一多源检索(search_all) + 02 目录下的提取脚本</li>
+  </ul>
+  <h4>硬约束</h4>
+  <ul>
+    <li>每条资料标注来源（规范编号+条款号）</li>
+    <li>规范状态三类核查：国标/行标（工标网）、地标（当地住建厅）、企标（标注待确认）</li>
+    <li>多来源不一致如实列出，不做取舍</li>
+    <li>每次输出附<strong>检索词清单</strong>（命中/未命中）</li>
+    <li><em>（2026-08-01 新增）</em> 只读会话不落盘，交付信息映射表由 建人格 写入</li>
+  </ul>
+</div>
+
+<h3 id="sec-roleC">4.4 C — 技术员 <span class="tag tag-c">方案编制</span></h3>
+<div class="card">
+  <h4>职责</h4>
+  <ul>
+    <li>调用 03 工具编制施工方案（模板驱动 5 步流程 → Word）</li>
+    <li>占位符标记：需配图位置写【插入图片：关键词】，由建人格调度 06 统一配图</li>
+  </ul>
+  <h4>启动门限（分档）</h4>
+  <table>
+    <tr><th>档位</th><th>条件</th><th>动作</th></tr>
+    <tr><td>原始可用</td><td>A 或 B 任一交数据</td><td>搭框架、写非核心、打占位符</td></tr>
+    <tr><td>验证可用</td><td>D 方向预检通过</td><td>填核心参数（配筋/标高/结构尺寸）</td></tr>
+    <tr><td>两者皆无</td><td>—</td><td>不启动</td></tr>
+  </table>
+  <h4>硬约束</h4>
+  <ul>
+    <li>不编造数据，所有措施必须有依据（规范编号+条款号+核查日期）</li>
+    <li>引用规范必须来自有效规范清单.md</li>
+    <li>A/B 数据矛盾 → 暂缓编制，报告矛盾点，先写其他章节</li>
+    <li>占位符标记：需配图位置写【插入图片：关键词】，配图由 06 统一处理</li>
+    <li>D 审核退回上限 2 轮，单轮 ≥3 条 must-fix 自动不通过</li>
+    <li>API（DeepSeek）超时重试 3 次 → 切本地大纲模式；token 消耗记录</li>
+  </ul>
+</div>
+
+<h3 id="sec-roleD">4.5 D — 验证员 <span class="tag tag-d">审核闭环</span></h3>
+<div class="card">
+  <h4>职责</h4>
+  <ul>
+    <li>对 01/03/04 工具产出做全面闭环审核</li>
+    <li>不做方案编制、不做图纸解析、不做资料检索</li>
+  </ul>
+  <h4>验证流程（三环节）</h4>
+  <table>
+    <tr><th>环节</th><th>触发条件</th><th>耗时</th><th>内容</th></tr>
+    <tr><td>方向预检</td><td>A/B 交付后</td><td>15分钟</td><td>数据版本、参数矛盾、方向风险、C3筛查</td></tr>
+    <tr><td>中期介入</td><td>C 启动后 3 小时硬触发</td><td>30分钟</td><td>大纲方向、关键参数、规范引用</td></tr>
+    <tr><td>完整审核</td><td>C 提交方案全文</td><td>2小时</td><td>可行性/安全性/经济性（限定）/规范符合性/图片相符性</td></tr>
+  </table>
+  <h4>审核结论三档</h4>
+  <ul>
+    <li><strong>必须修改</strong>：不修改不能施工；单次 ≥3 条自动不通过</li>
+    <li><strong>建议优化</strong>：改了更好，不触发强制复核</li>
+    <li><strong>确认无误</strong>：已通过项</li>
+  </ul>
+  <h4>硬约束</h4>
+  <ul>
+    <li>经济性审核仅限：物理不可行/逻辑不可能/明显超设计</li>
+    <li>不代改方案，只指出问题</li>
+    <li>审核意见标注轮次（第1轮/第2轮/终审）</li>
+    <li>覆盖度声明：已核类别清单 + 未核类别清单</li>
+  </ul>
+</div>
+
+<!-- ═══════════ 5 工具链总览 ═══════════ -->
+<h2 id="sec-tools">5. 工具链总览</h2>
+<table>
+  <tr><th>编号</th><th>名称</th><th>物理目录</th><th>主操</th><th>入口</th><th>职责</th></tr>
+  <tr><td><span class="tag tag-num">00</span></td><td>技术部工作流</td><td>工具/00-技术部工作流</td><td>建人格</td><td>SKILL.md</td><td>调度规则，先于一切</td></tr>
+  <tr><td><span class="tag tag-num">01</span></td><td>图纸解析引擎</td><td>工具/01-图纸解析引擎</td><td>A</td><td>main.py</td><td>CAD/PDF 三管线，数据起点</td></tr>
+  <tr><td><span class="tag tag-num">02</span></td><td>资料检索 + 自动填表</td><td>工具/02-资料检索</td><td>B</td><td>README.md + scripts/</td><td>检索底座 + 提取/填写脚本</td></tr>
+  <tr><td><span class="tag tag-num">03</span></td><td>方案编制流水线</td><td>工具/03-方案编制流水线</td><td>C</td><td>SKILL.md</td><td>模板驱动方案生成</td></tr>
+  <tr><td><span class="tag tag-num">04</span></td><td>图纸会审</td><td>工具/04-图纸会审</td><td>A</td><td>SKILL.md + 生成会审表.py</td><td>文本级校核 + 风险分级</td></tr>
+  <tr><td><span class="tag tag-num">05</span></td><td>审核闭环</td><td>（规则在角色/ishiki-D.md + verify_base.py）</td><td>D</td><td>—</td><td>验证闭环</td></tr>
+  <tr><td><span class="tag tag-num">06</span></td><td>智能配图</td><td>工具/06-智能配图</td><td>建人格</td><td>SKILL.md</td><td>扫描占位符→细部做法库匹配→嵌入图片</td></tr>
+  <tr><td><span class="tag tag-num">07</span></td><td>图片采集</td><td>工具/07-图片采集</td><td>建人格</td><td>SKILL.md</td><td>从规范图集PDF提取图片→分类存入参考资料</td></tr>
+</table>
+
+<!-- ═══════════ 5.0 工具 00 ═══════════ -->
+<h2 id="sec-t00">5.0 工具 00 — 技术部工作流</h2>
+<div class="card">
+  <h4>功能</h4>
+  <p>调度规则定义：建人格 接收指令 → 拆解任务 → 匹配工具 → 分派角色 → 过程管控 → 审核闭环 → 整合交付。</p>
+  <h4>执行流程</h4>
+  <div class="flow">
+梦路指令 → 1.拆解任务 → 2.匹配工具(00~07) → 3.并行分派 → 4.D预检/中期/审核 → 5.建人格调用06配图 → 6.整合交付
+  </div>
+  <h4>任务-工具匹配表</h4>
+  <table>
+    <tr><th>任务类型</th><th>匹配工具</th><th>分派流</th></tr>
+    <tr><td>解析图纸</td><td>01</td><td>A→产出→D验证</td></tr>
+    <tr><td>查资料</td><td>02</td><td>B→产出→D验证</td></tr>
+    <tr><td>编制方案</td><td>03</td><td>A(01)+B(02)并行→D预检→C(03)→D中期→D完整审核</td></tr>
+    <tr><td>图纸会审</td><td>04</td><td>A(04)→D验证</td></tr>
+    <tr><td>审核现场</td><td>05</td><td>D直接审核</td></tr>
+  </table>
+  <h4>分派协作规则（2026-08-01 实战沉淀）</h4>
+  <ol>
+    <li><strong>大任务必须拆批</strong>：单个 subagent 输出有上限，任务过大（如同时读 25 份全文+填 9 sheet）会 length 中断。按可交付单元拆批（每批 1~3 sheet / 3~5 文件）。</li>
+    <li><strong>只读 subagent 不做落盘</strong>：提取与写入分离。B 只交付信息映射表，建人格 核对后统一落盘。</li>
+    <li><strong>派任务前核对角色 id</strong>：A=agent-mrseqwk8，B=agent-mrseu7c6，C=agent-mrsevra4，D=agent-mrsewsq1。</li>
+    <li><strong>依赖同一文件的批次必须串行</strong>：防并发写冲突。</li>
+    <li><strong>拆批重试优先于整单重试</strong>。</li>
+  </ol>
+</div>
+
+<!-- ═══════════ 5.1 工具 01 ═══════════ -->
+<h2 id="sec-t01">5.1 工具 01 — 图纸解析引擎</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>所有下游工作的数据起点。将 DWG/DXF/PDF/图片解析为结构化 project_data.json。含 CAD 三管线、PDF 三模式 OCR、自动降级、跨格式降级、Schema 校验、验证报告。</p>
+
+  <h4>命令行入口（main.py）</h4>
+  <pre><code><span class="hlc"># 解析 CAD 图纸（自动降级 v4→v3→v5）</span>
+py main.py dwg &lt;文件.dwg&gt; [输出目录] [--no-skill] [--no-fallback]
+
+<span class="hlc"># 解析 PDF 图纸（三模式 OCR）</span>
+py main.py pdf &lt;文件.pdf&gt; [输出目录] --mode fast|dl|rapid [--pages 3] [--no-fallback]
+
+<span class="hlc"># 启动图形界面</span>
+py main.py gui</code></pre>
+
+  <h4>内部运行机制</h4>
+  <table>
+    <tr><th>环节</th><th>说明</th></tr>
+    <tr><td>工具路径检测</td><td>get_tool_paths() 自动检测 ODA / AutoCAD（注册表+常见目录），config.json 可配置</td></tr>
+    <tr><td>CAD 三管线</td><td>v3（accoreconsole+LISP）→ v4（ODA→DXF→ezdxf，主力）→ v5（PaddleOCR 图像）</td></tr>
+    <tr><td>PDF 三模式</td><td>dl（deepdoc 模型，精度最高）→ rapid（RapidOCR-json）→ fast（PaddleOCR-json）</td></tr>
+    <tr><td>炸块处理</td><td>v2.2+ 默认关闭（config explode_blocks），避免无交互超时</td></tr>
+    <tr><td>Schema 校验</td><td>validate_against_schema() 对照 _verify_rules/schema，缺字段标 C3，输出 *_schema_report.json</td></tr>
+    <tr><td>验证报告</td><td>verify_base.Verifier 生成 *_verification_report.json</td></tr>
+    <tr><td>技能包</td><td>_skills/ 建筑（door_window/scene_graph）结构（beam_table/skeleton），node 脚本</td></tr>
+  </table>
+
+  <h4>OCR 触发机制（v3.2 修复）</h4>
+  <div class="note">
+    <strong>2026-08-01 修复</strong>：原逻辑仅"文字&lt;20 条"触发 OCR。修复后新增条件——<strong>文字 ≥20 但平均长度 &lt;12（疑似只有章节标题）也强制 OCR</strong>，因为正文可能在图形化表格里。<br>
+    实测：结施T01 从 41 条章节标题 → 493 字正文（10 倍），识别出混凝土强度等级分区等关键参数。
+  </div>
+
+  <h4>跨格式降级（v3.2 新增，双向）</h4>
+  <div class="card">
+    <p><strong>需求</strong>：图纸目录常同时存在 PDF + CAD 双套。PDF 解析不出时自动改用 CAD，反之亦然。</p>
+    <p><strong>三级匹配 find_counterpart()</strong>：</p>
+    <ol>
+      <li>精确同名：去扩展名完全相等</li>
+      <li>图号匹配：提取 <code>建施_T01 / T02 / S01 / NT-2 / 目录01</code> 等，跨目录模糊匹配</li>
+      <li>语义兜底：中文关键词包含（如"结构设计总说明"匹配命名完全不同的 DWG）</li>
+    </ol>
+    <p><strong>查找范围</strong>：同目录 → 上级目录（递归）→ 上级的 CAD/PDF 专业子目录（递归 1 层）</p>
+    <p><strong>触发条件</strong>：PDF→CAD（解析失败或文字&lt;20）；CAD→PDF（ODA缺失/DXF转换失败/文字&lt;20）</p>
+    <p><strong>防递归</strong>：降级调用传 <code>no_fallback=True</code>；可用 <code>--no-fallback</code> 禁用</p>
+  </div>
+
+  <h4>输出结构（build_standard_result）</h4>
+  <pre><code>{
+  "project": "图纸名", "schema_version": "1.1",
+  "source": {"path": "...", "type": "dxf|pdf"},
+  "metadata": {"entity_count", "layer_count", "text_count", "conf_level"},
+  "texts": [{"type","text","layer","bbox","page_index","conf_level"}],
+  "paragraphs": ["合并后的说明段落"],
+  "tables": [{"name","headers","rows"}],      <span class="hlc"># bbox坐标重建表格</span>
+  "materials": [{"code","name","spec","location"}],
+  "dimensions": [{"dimension","text","layer"}],
+  "layout": []                                <span class="hlc"># PDF版面分析</span>
+}</code></pre>
+  <p><strong>产出文件</strong>：{图纸名}_data.json + {图纸名}_全文.txt + *_schema_report.json + *_verification_report.json</p>
+
+  <h4>共享算法模块（pipeline_upgrade.py）</h4>
+  <ul>
+    <li>sort_Y_firstly / sort_X_firstly：文本盒排序</li>
+    <li>merge_paragraphs / paragraphs_to_text：段落合并</li>
+    <li>extract_builtin_tables：bbox 坐标驱动表格重建（做法表/材料表）</li>
+    <li>extract_materials_from_text / extract_dimensions：材料与尺寸提取</li>
+    <li>build_standard_result：标准化输出</li>
+  </ul>
+
+  <h4>养护</h4>
+  <table>
+    <tr><th>问题</th><th>处理</th><th>等级</th></tr>
+    <tr><td>ODA 路径异常</td><td>更新 config.json / 运行 install_all_deps.bat</td><td>L1</td></tr>
+    <tr><td>ezdxf 冲突</td><td>pip install ezdxf==1.4.4</td><td>L1</td></tr>
+    <tr><td>dl 模式崩</td><td>切 rapid → fast</td><td>L2</td></tr>
+    <tr><td>v4 走不通</td><td>切 v3</td><td>L2</td></tr>
+    <tr><td>全崩</td><td>升级 建人格</td><td>L3</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════ 5.2 工具 02 ═══════════ -->
+<h2 id="sec-t02">5.2 工具 02 — 资料检索 + 自动填表</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>B 角色的工具底座。原为纯检索能力（内置搜索 + 统一多源检索(search_all)），2026-08-01 新增自动填表脚本链（提取技能 + 填写工具 + 映射表）。</p>
+
+  <h4>检索流程</h4>
+  <div class="flow">
+收到检索指令 → 1.打开 file_index.json 关键词匹配 → 2.命中→读文件；未命中→内置搜索 → 3.规范状态核查（工标网/住建部）→ 4.输出资料汇编（含检索词清单）
+  </div>
+
+  <h4>自动填表脚本链（新增）</h4>
+  <table>
+    <tr><th>脚本</th><th>作用</th><th>运行命令</th></tr>
+    <tr><td>scripts/extract_project_info.py</td><td>图纸解析成果 → 中立字段 project_info.json（提取技能，不认识模板）</td><td><code>py scripts/extract_project_info.py &lt;成果目录或汇总JSON&gt; --out project_info.json</code></td></tr>
+    <tr><td>scripts/fill_template.py</td><td>project_info.json → 登记表模板（按映射表填写）</td><td><code>py scripts/fill_template.py project_info.json --template 模板.xlsx --out 输出.xlsx</code></td></tr>
+    <tr><td>references/template_mapping.json</td><td>中立字段 ↔ 模板标签 映射表（模板换版只改这里）</td><td>—</td></tr>
+  </table>
+
+  <h4>提取技能设计原则（v2.0 重构）</h4>
+  <ol>
+    <li><strong>提取对象 = 解析成果，不是图纸原文</strong>。优先消费成果里的结构化字段（汇总字段直取 &gt; 图签/表格 &gt; 文本正则兜底）</li>
+    <li>分层提取（按 entity.type）：title_block→图签、table→指标、label→键值、text→兜底</li>
+    <li>图纸聚焦：建筑/结构总说明优先（信息密度最高）</li>
+    <li>宁缺毋滥：提取不到留空，不填错误值</li>
+    <li>每个字段记录来源（图纸+置信度），输出填写说明报告</li>
+  </ol>
+
+  <h4>三种输入形态兼容</h4>
+  <ul>
+    <li>pages 形态（项目级汇总：paper_name + entities）</li>
+    <li>键值汇总形态（如装修项目 project_data.json：project_full_name/designer/overview 直接消费）</li>
+    <li>单图 *_data.json 系列（目录自动扫描聚合）</li>
+  </ul>
+</div>
+
+<!-- ═══════════ 5.3 工具 03 ═══════════ -->
+<h2 id="sec-t03">5.3 工具 03 — 方案编制流水线</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>模板驱动施工方案生成系统。5 步流程 + 占位符标记 + 断点续传 + 随补随更。</p>
+
+  <h4>5 步流水线</h4>
+  <table>
+    <tr><th>步骤</th><th>动作</th><th>产出</th></tr>
+    <tr><td>0</td><td>接收输入→确定项目名→备份原资料→读登记表</td><td>00_user_input/</td></tr>
+    <tr><td>1</td><td>基于登记表生成方案清单</td><td>02_scheme_list/</td></tr>
+    <tr><td>2</td><td>逐方案生成三级大纲+关键参数</td><td>03_outlines/</td></tr>
+    <tr><td>3</td><td>引用图纸数据+规范逐章填充</td><td>04_content/</td></tr>
+    <tr><td>4a</td><td>方案自检：scheme_selfcheck.py</td><td>自检报告</td></tr>
+    <tr><td>4b</td><td>校核→转 Word（md_to_docx.py）</td><td>05_word_docs/*.docx</td></tr>
+  </table>
+
+  <h4>脚本族</h4>
+  <table>
+    <tr><th>脚本</th><th>用途</th></tr>
+    <tr><td>read_excel_template.py</td><td>登记表 xlsx → 结构化 Markdown/JSON</td></tr>
+    <tr><td>create_template_excel.py</td><td>生成登记表模板（9 sheet）</td></tr>
+    <tr><td>hash_check.py</td><td>断点续传哈希校验（上游数据变更检测）</td></tr>
+    <tr><td>scheme_selfcheck.py</td><td>方案自检（参数匹配/规范编号/尺寸逻辑/图片占位）</td></tr>
+    <tr><td>md_to_docx.py</td><td>Markdown → Word</td></tr>
+    <tr><td>build_index.py / index_files.py / search_files.py</td><td>文件索引构建与搜索</td></tr>
+    <tr><td>render_pages.py</td><td>图纸页面渲染（预构建图片）</td></tr>
+    <tr><td>build_index.py</td><td>PDF 索引提取</td></tr>
+    <tr><td><strong>extract_project_info.py / fill_template.py</strong></td><td>（与 02 共享）自动填表</td></tr>
+  </table>
+
+  <h4>断点续传</h4>
+  <p>每步完成更新 _progress.json。恢复时先 hash_check 查验上游数据：哈希一致→从断点继续；不一致→重载 project_data.json + 有效规范清单，标记依赖步骤重跑。</p>
+
+  <h4>占位符模式（配图由 06 统一处理）</h4>
+  <div class="flow">
+C 填充时在需配图位置标记：【插入图片：关键词】<br>
+→ Word 文档含占位符，交由建人格调度 06-智能配图工具<br>
+&nbsp;&nbsp; 06工具：扫描全文 → 细部做法库匹配关键词 → 嵌入图片<br>
+&nbsp;&nbsp; 匹配失败 → 保留【图片待定】+ 文字描述兜底<br>
+→ 图片嵌入完毕 → 交付 D 验证图片相符性 → 建人格整合交付
+  </div>
+</div>
+
+<!-- ═══════════ 5.4 工具 04 ═══════════ -->
+<h2 id="sec-t04">5.4 工具 04 — 图纸会审</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>依赖 01 工具产出的 project_data.json 做文本级校核，不自实现图纸解析。一期聚焦文本级校核 + 会审表自动输出。</p>
+
+  <h4>核心原则</h4>
+  <ul>
+    <li>不做几何级校验（尺寸链闭合/碰撞检测）</li>
+    <li>只做文本级校核（做法名称/材料型号/规范数值比对）</li>
+    <li>所有问题标注图号+轴线位置；所有依据标注编号+条款号</li>
+  </ul>
+
+  <h4>5 步工作流</h4>
+  <div class="flow">
+第1步：加载 project_data.json → 统计 C1/C2/C3 置信度占比（C3≥15% 强制标注"数据可信度不足"）<br>
+第2步：规范合规对照（适用规范+定量条款对照表）<br>
+第3步：文本级一致性校核（5项：做法表-图纸 / 材料表-平面图 / 说明-详图落地 / 规范合规 / 跨图一致性）<br>
+第4步：风险分级 → 填入会审记录表<br>
+第5步：导出 Markdown 问题清单 + Excel 会审表（生成会审表.py）
+  </div>
+
+  <h4>风险分级</h4>
+  <table>
+    <tr><th>等级</th><th>标签</th><th>标准</th><th>处理</th></tr>
+    <tr><td>重大风险</td><td>【重大风险】</td><td>结构安全/消防合规/强条</td><td>D优先审核，必须整改</td></tr>
+    <tr><td>一般冲突</td><td>【一般冲突】</td><td>构造矛盾/尺寸不一</td><td>建议整改</td></tr>
+    <tr><td>文字笔误</td><td>【文字笔误】</td><td>错别字/编号笔误</td><td>可选修改</td></tr>
+  </table>
+
+  <h4>接口契约</h4>
+  <ul>
+    <li>输入：_图纸解析/project_data.json</li>
+    <li>产出：_审核意见/会审问题清单.md + Excel 会审表（含数据质量汇总 sheet）</li>
+  </ul>
+</div>
+
+<!-- ═══════════ 5.5 工具 05 ═══════════ -->
+<h2 id="sec-t05">5.5 工具 05 — 审核闭环</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>D 角色的验证闭环。无独立可执行脚本，验证规则在 D 意识形态中，验证引擎位于 01 工具目录（verify_base.py）。</p>
+
+  <h4>验证工具</h4>
+  <table>
+    <tr><th>工具</th><th>位置</th><th>用途</th></tr>
+    <tr><td>verify_base.py</td><td>工具/01-图纸解析引擎/01a-图纸解析-CAD/</td><td>图纸解析的 L1+L2 验证引擎</td></tr>
+    <tr><td>D 意识形态</td><td>角色/ishiki-D.md</td><td>验证规则定义</td></tr>
+    <tr><td>delivery_check.py</td><td>技术部/_脚本/</td><td>交付物门禁自动校验</td></tr>
+  </table>
+
+  <h4>delivery_check.py 检查项</h4>
+  <ol>
+    <li>标点：每句末有中文标点（标题除外）</li>
+    <li>星号：全文无 ** 裸奔残留</li>
+    <li>规范引用：引用的规范编号存在于有效规范清单</li>
+    <li>图纸标注：每项参数标注图号</li>
+    <li>目录完整性：_图纸解析/_资料汇编/_方案编制/_审核意见/_事实层 存在</li>
+    <li>跨工具一致性：方案参数与图纸数据匹配 + 规范有效性</li>
+  </ol>
+  <pre><code>py delivery_check.py &lt;项目目录&gt; [--json] [--fix]</code></pre>
+</div>
+
+<!-- ═══════════ 5.6 工具 06 ═══════════ -->
+<h2 id="sec-t06">5.6 工具 06 — 智能配图</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>技术部的独立配图工具，不参与方案编制。建人格在方案D审核通过后调度，扫描全文占位符，从细部做法库按关键词匹配实物图片并嵌入。不发散、不修改方案文字，不AI生图，只从现有库取图。</p>
+
+  <h4>触发条件</h4>
+  <p>建人格在方案D审核通过后调度，非自主启动。</p>
+
+  <h4>工作流程</h4>
+  <div class="flow">
+输入：方案Word文档（含【插入图片：关键词】占位符）<br>
+→ 1. 读取Word文档<br>
+→ 2. 正则扫描全文，提取所有【插入图片：关键词】占位符<br>
+→ 3. 逐条在细部做法库按关键词匹配文件/标签<br>
+&nbsp;&nbsp; 匹配成功 → 嵌入图片，移除占位符<br>
+&nbsp;&nbsp; 匹配失败 → 保留【图片待定：关键词】<br>
+→ 4. 输出配图版Word → {project}/_方案编制/{方案名}_配图版.docx<br>
+→ 5. 生成配图报告（已匹配/未匹配/总数）→ 交付D验证图片相符性
+  </div>
+
+  <h4>细部做法库</h4>
+  <p>图片来源为 <code>技术部/参考资料/</code>，按分类分节点存放施工大样、节点做法等实物图片，由 07 图片采集工具从规范图集提取补充。每张图片文件名含可检索关键词。</p>
+  <pre><code>参考资料/<br>├── 基础工程/   ├── 筏板基础大样.jpg<br>├── 防水工程/   ├── 防水卷材搭接.jpg<br>├── 钢筋工程/   ├── 梁柱节点.jpg<br>└── ...</code></pre>
+</div>
+
+<!-- ═══════════ 5.7 工具 07 ═══════════ -->
+<h2 id="sec-t07">5.7 工具 07 — 图片采集</h2>
+<div class="card">
+  <h4>功能定位</h4>
+  <p>技术部的独立图片采集工具。从已有规范/图集 PDF 中提取节点做法图片，分类存入 参考资料/，供 06 智能配图使用。建人格按需调度（平时闲时补充图片库）。</p>
+
+  <h4>图片来源（PDF 资料库）</h4>
+  <pre><code>技术部/参考资料/<br>├── 细部做法工艺图解/        # 14 本节点做法图集<br>├── 中建三局*工艺*.pdf      # 工艺标准手册<br>└── 建筑施工手册 第1-6册/   # 大手册（含目录）</code></pre>
+
+  <h4>脚本族</h4>
+  <table>
+    <tr><th>脚本</th><th>用途</th></tr>
+    <tr><td>list_pdfs.py</td><td>列出资料库可用 PDF（页数/目录标记）</td></tr>
+    <tr><td>extract.py</td><td>渲染指定页→存到参考资料分类</td></tr>
+  </table>
+
+  <h4>提取流程</h4>
+  <div class="flow">
+1. 选图集：py scripts/list_pdfs.py<br>
+2. 定页码：有目录PDF按关键词搜 / 扫描版人工指定页<br>
+3. 提取：py scripts/extract.py --pdf <图集> --pages <页码> --category <分类> --name <名称><br>
+4. 重建06索引：py ../06-智能配图/scripts/build_index.py --rebuild
+  </div>
+
+  <h4>与 06 衔接</h4>
+  <p>07 采集 → 存入 参考资料/分类 → 重建索引 → 06 配图时匹配。</p>
+</div>
+
+<!-- ═══════════ 6 数据流与契约 ═══════════ -->
+<h2 id="sec-dataflow">6. 数据流与数据契约</h2>
+<table>
+  <tr><th>from</th><th>产出</th><th>格式</th><th>路径</th><th>消费者</th><th>说明</th></tr>
+  <tr><td>01</td><td>project_data.json</td><td>JSON schema v1.2</td><td>{项目}/_图纸解析/</td><td>03/04/05</td><td>文字/段落/表格/材料/尺寸，含置信度</td></tr>
+  <tr><td>02</td><td>资料汇编</td><td>Markdown</td><td>{项目}/_资料汇编/</td><td>03</td><td>规范/标准/案例，含来源+检索词清单</td></tr>
+  <tr><td>03</td><td>方案 Word（含占位符）</td><td>.docx</td><td>{项目}/_方案编制/</td><td>05</td><td>施工方案文档，含【插入图片：关键词】占位符</td></tr>
+  <tr><td>04</td><td>会审问题清单</td><td>Markdown</td><td>{项目}/_审核意见/</td><td>03/00</td><td>风险分级</td></tr>
+  <tr><td>05</td><td>审核意见</td><td>Markdown</td><td>{项目}/_审核意见/</td><td>00/用户</td><td>通过/退回/有条件通过</td></tr>
+  <tr><td>06</td><td>配图版方案</td><td>.docx（含嵌入图片）</td><td>{项目}/_方案编制/{方案名}_配图版.docx</td><td>05/00</td><td>建人格调用06配图后的完整方案，D验证图片相符性</td></tr>
+</table>
+
+<div class="note"><strong>Schema 版本说明（v1.2 更新）</strong>：原 schema 定义旧形态（project_name/pages/entities），与实际输出（project/texts/paragraphs/tables）不符，导致每次解析必报字段缺失。2026-08-01 已对齐为实际输出形态，并适配 main.py 置信度统计。</div>
+
+<!-- ═══════════ 7 配置系统 ═══════════ -->
+<h2 id="sec-config">7. 配置系统</h2>
+<h3>7.1 ROOT.env（环境根配置）</h3>
+<pre><code>workspace_root = "H:/aiyfg"   <span class="hlc"># 迁移只需改这一行</span>
+python_path    = ""           <span class="hlc"># 留空自动在PATH查找</span></code></pre>
+
+<h3>7.2 角色-工具适配.config.json（核心配置）</h3>
+<p>角色→工具映射的唯一耦合点。改工具只改这里，不动角色意识形态文件。</p>
+<ul>
+  <li>workspace_root / python：根路径与解释器</li>
+  <li>tool_catalog：00~07 工具目录、入口、维护者</li>
+  <li>roles：角色→工具分配 + 意识形态路径</li>
+  <li>data_contracts：工具间数据流转约定</li>
+  <li>maintenance_levels：L1/L2/L3 授权边界</li>
+  <li>exception_handling：异常升级路径</li>
+  <li>directory_rules：项目目录读写权限</li>
+</ul>
+
+<h3>7.3 _STATUS.json（状态追踪）</h3>
+<pre><code>{
+  "version": "2.6", "updated": "...", "description": "...",
+  "events": [{time, from, to, type, content}],   <span class="hlc"># 完工通知日志</span>
+  "operations": [{time, operator, action, detail}],  <span class="hlc"># 操作日志</span>
+  "dependencies": {installed, needs_install}
+}</code></pre>
+
+<h3>7.4 _verify_rules（校验规则仓库）</h3>
+<ul>
+  <li>schema/project_data.json.schema：字段规范</li>
+  <li>thresholds/common.json：L1/L2/L3 置信度区间、抽样比例、风险关键词</li>
+</ul>
+<p>D 角色可自主修改阈值，无需审批；新增/删除规则需 建人格 确认。</p>
+
+<!-- ═══════════ 8 工作流程 ═══════════ -->
+<h2 id="sec-flow">8. 工作流程</h2>
+<h3>8.1 标准流程（以编制施工方案为例）</h3>
+<div class="flow">
+1. 梦路下指令<br>
+2. 建人格 拆解任务（项目初始化、判断角色需求、确定是否启用事实层）<br>
+3. 并行分派：A（图纸解析）+ B（资料检索）同时运行<br>
+4. D 方向预检（A/B 交付后 15 分钟内）→ 通过→C 进入验证可用<br>
+5. C 启动方案编制 → D 中期介入（3 小时硬触发）<br>
+6. D 完整审核（三档结论，复核上限 2 轮）<br>
+7. 建人格 整合 → 更新 _STATUS.json → 向梦路汇报
+</div>
+
+<h3>8.2 超时处理（三级判定）</h3>
+<table>
+  <tr><th>情况</th><th>处理</th></tr>
+  <tr><td>全部交齐</td><td>正常推进</td></tr>
+  <tr><td>部分交齐（C 满足启动门限）</td><td>用已有数据启动，未交部分标注</td></tr>
+  <tr><td>部分交齐（C 不满足门限）</td><td>不启动，向梦路报告</td></tr>
+  <tr><td>全部未交</td><td>向梦路报告，调整计划</td></tr>
+</table>
+
+<h3>8.3 防死锁机制</h3>
+<table>
+  <tr><th>场景</th><th>处理</th></tr>
+  <tr><td>D 审核不通过</td><td>修改→复核，上限 2 轮，第 3 次 建人格 裁决</td></tr>
+  <tr><td>D 累计 3 条 must-fix</td><td>自动不通过，上裁决</td></tr>
+  <tr><td>A 遇非标图纸</td><td>输出非结构化备注，不卡流程</td></tr>
+  <tr><td>C 数据未到全</td><td>满足启动门限则搭框架打占位符</td></tr>
+  <tr><td>B 规范状态无法确认</td><td>标注出处，不默认有效</td></tr>
+  <tr><td>任务暂停后重启</td><td>读 _STATUS.json 快照，检查数据时效性</td></tr>
+</table>
+
+<h3>8.4 暂停与重启</h3>
+<div class="flow">
+暂停 → 记录进度到 _STATUS.json → 通知各角色暂停 → 写入暂停原因<br>
+重启 → 读快照 → 检查数据时效（图纸新版？规范核查超1月？）→ 按阶段恢复
+</div>
+
+<!-- ═══════════ 9 三道防线 ═══════════ -->
+<h2 id="sec-defense">9. 数据验证三道防线</h2>
+<p>来源：S2 地块 1 号厂房混凝土强度方向误判事件（2026-07-25）。核心原则：<strong>PDF 是验证标准，不是备选方案</strong>。</p>
+
+<div class="flow">
+A 管线输出 → A 用 PDF 对照验证 → A 方向校核 → 标记"已验证PDF" → 发出<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B/C 接收 → 信任"已验证"标记 → 三秒常识校核 → 通过 → 填入文档<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓不通过<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;翻 PDF 自查确认 → 反馈 A 复核<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;D 预检 → PDF 抽样核验 → 一致→放行 / 不一致→要求 A 复核<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;D 反常检测 → 正常→放行 / 反常→要求 A 方向校核（完成前 C 不接触）
+</div>
+
+<table>
+  <tr><th>防线</th><th>角色</th><th>职责</th></tr>
+  <tr><td>第一道</td><td>A（产出端）</td><td>CAD 提取后必用 PDF 对照验证，标"已验证PDF"</td></tr>
+  <tr><td>第二道</td><td>B/C（接收端）</td><td>信任"已验证"标记，三秒常识校核（强度梯度/参数互证）</td></tr>
+  <tr><td>第三道</td><td>D（验证端）</td><td>PDF 独立抽样核验 + 反常数据拦截</td></tr>
+</table>
+
+<!-- ═══════════ 10 OCR 与降级 ═══════════ -->
+<h2 id="sec-ocr">10. OCR 与降级机制</h2>
+<h3>10.1 OCR 引擎</h3>
+<table>
+  <tr><th>模式</th><th>引擎</th><th>模型</th><th>特点</th></tr>
+  <tr><td>dl</td><td>deepdoc 本地模型</td><td>det.onnx + rec.onnx + layout.onnx + tsr.onnx（约 98.7MB）</td><td>精度最高，版面分析+表格识别</td></tr>
+  <tr><td>rapid</td><td>RapidOCR-json_v0.2.0</td><td>PP-OCRv4</td><td>速度快，精度均衡</td></tr>
+  <tr><td>fast</td><td>PaddleOCR-json_v1.4.1</td><td>PP-OCRv3</td><td>速度快，开箱即用</td></tr>
+</table>
+<p>引擎位于：<code>工具/01-图纸解析引擎/01a-图纸解析-CAD/用到的软件/ocr_service/</code>。降级策略 dl → rapid → fast。</p>
+
+<h3>10.2 OCR 触发条件（v3.2 修复后）</h3>
+<ul>
+  <li>PyMuPDF 提取文字 &lt; 20 条 → 强制 OCR</li>
+  <li>文字 ≥20 但平均长度 &lt; 12（疑似只有章节标题，正文在图形化表格）→ 强制 OCR</li>
+</ul>
+
+<h3>10.3 跨格式降级（PDF ↔ CAD）</h3>
+<p>见 5.1 节 find_counterpart() 说明。三级匹配（精确同名→图号→语义），上级目录递归，双向触发，防递归。</p>
+
+<h3>10.4 已知边界</h3>
+<ul>
+  <li>图形化表格区域（如"主要建筑材料技术指标"表）OCR 仍识别为图形，数值表需 tsr.onnx 表格结构识别（待办）</li>
+  <li>电气 S01-S04 / 消防 NT-8 的 PDF 正文曾缺失，OCR 触发修复后可部分恢复，核心数值仍需人工核验</li>
+</ul>
+
+<!-- ═══════════ 11 自动填表 ═══════════ -->
+<h2 id="sec-autofill">11. 自动填表链路</h2>
+<div class="card">
+  <h4>全链路</h4>
+  <div class="flow">
+01 图纸解析引擎跑完全部图纸 → 项目级汇总 project_data.json<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+extract_project_info.py：从成果提取中立字段（汇总字段直取 &gt; 图签/表格 &gt; 文本正则兜底）<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;project_info.json<br>
+fill_template.py + template_mapping.json：按映射填进登记表模板<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+项目信息登记表（自动填写）.xlsx + 填写说明报告
+  </div>
+
+  <h4>协作模式（实战验证）</h4>
+  <ol>
+    <li>B 分三批提取（基础信息/地质周边/机电），每批只交付信息映射表（只读会话不落盘）</li>
+    <li>建人格 核对落盘（覆盖占位符、保留模板正确值、不动疑点字段）</li>
+    <li>D 验证（抽样核对 &gt;30%，三档结论）</li>
+  </ol>
+
+  <h4>S2 地块实战结果</h4>
+  <ul>
+    <li>填表：11 项基本信息 + 6 栋单体 + 周边环境 + 机电各专业</li>
+    <li>D 结论：有条件通过（结构参数/电气/光伏三类需人工看 PDF 原文）</li>
+    <li>OCR 修复后结构参数可部分自动提取（混凝土强度等级分区等）</li>
+  </ul>
+</div>
+
+<!-- ═══════════ 12 维护三级 ═══════════ -->
+<h2 id="sec-maint">12. 维护三级</h2>
+<table>
+  <tr><th>层级</th><th>范围</th><th>授权</th><th>示例</th></tr>
+  <tr><td><strong>L1 日常养护</strong></td><td>装 pip 包、更新配置路径、补充模型、更新模板/索引</td><td>角色自主</td><td>pip install ezdxf、build_index.py</td></tr>
+  <tr><td><strong>L2 方案切换</strong></td><td>同工具内切换备用管线/模式</td><td>角色自主</td><td>dl→rapid、v4→v3</td></tr>
+  <tr><td><strong>L3 核心修改</strong></td><td>改代码逻辑、改数据契约、新工具集成</td><td>需 建人格 验证</td><td>修 bug、加功能、集成新引擎</td></tr>
+</table>
+
+<h3>变更记录规范</h3>
+<p>L3 修改后填写<strong>工具变更记录模板</strong>（项目骨架/工具变更记录模板.md）：工具名/路径/日期/类型/原因/内容/影响范围/回滚方案/建人格 验证意见。工具核心改动同时记入 01 引擎的 CHANGELOG.md。</p>
+
+<!-- ═══════════ 13 故障排查 ═══════════ -->
+<h2 id="sec-trouble">13. 故障排查速查</h2>
+<h3>13.1 01 图纸解析引擎</h3>
+<table>
+  <tr><th>问题</th><th>解决</th><th>等级</th></tr>
+  <tr><td>ODA 路径未找到</td><td>更新 config.json / 运行 install_all_deps.bat</td><td>L1</td></tr>
+  <tr><td>DWG 转换失败</td><td>pipeline_dispatcher 自动切 v3 管线</td><td>L2</td></tr>
+  <tr><td>PDF dl 模式崩</td><td>切 rapid → fast</td><td>L2</td></tr>
+  <tr><td>PDF 只有章节标题</td><td>OCR 触发修复已自动处理；仍缺则人工看原文</td><td>L1/L3</td></tr>
+  <tr><td>precheck 报加密/Xref</td><td>通知用户解密 / 提供外部参照或 BIND</td><td>L1</td></tr>
+  <tr><td>所有模式走不通</td><td>升级 建人格</td><td>L3</td></tr>
+</table>
+
+<h3>13.2 03/04 方案与会审</h3>
+<table>
+  <tr><th>问题</th><th>解决</th><th>等级</th></tr>
+  <tr><td>登记表读取失败</td><td>检查是否使用模板格式</td><td>L1</td></tr>
+  <tr><td>Word 生成乱码</td><td>检查 python-docx，切 Markdown</td><td>L2</td></tr>
+  <tr><td>配图匹配不到</td><td>06 工具保留【图片待定】标记，文字描述兜底</td><td>L1</td></tr>
+  <tr><td>reference_index.json 缺失</td><td>python scripts/build_index.py</td><td>L1</td></tr>
+  <tr><td>API 超时/失败</td><td>重试 3 次 → 切本地大纲</td><td>L2</td></tr>
+  <tr><td>会审表格式混乱</td><td>检查 project_data.json 覆盖度</td><td>L1</td></tr>
+</table>
+
+<h3>13.3 B 资料检索 + 自动填表</h3>
+<table>
+  <tr><th>问题</th><th>解决</th><th>等级</th></tr>
+  <tr><td>搜索不到结果</td><td>检查检索词清单，扩大范围</td><td>L1</td></tr>
+  <tr><td>规范状态无法确认</td><td>标注"状态待确认"</td><td>L1</td></tr>
+  <tr><td>索引损坏</td><td>技术部/工具/03-方案编制流水线/scripts/index_files.py 重建</td><td>L1</td></tr>
+  <tr><td>提取结果大量为空</td><td>检查输入成果质量/扩充提取规则</td><td>L2</td></tr>
+  <tr><td>模板标签匹配不上</td><td>检查 template_mapping.json 映射</td><td>L1</td></tr>
+</table>
+
+<h3>13.4 通用</h3>
+<table>
+  <tr><th>问题</th><th>解决</th><th>等级</th></tr>
+  <tr><td>系统资源不足</td><td>减少并行任务</td><td>L1</td></tr>
+  <tr><td>API 额度耗尽</td><td>轻量模式，通知 建人格</td><td>L2</td></tr>
+  <tr><td>路径找不到</td><td>python check_workspace.py 检查一致性</td><td>L1</td></tr>
+  <tr><td>配置文件损坏</td><td>从 _临时/_config_backup/ 恢复</td><td>L1</td></tr>
+</table>
+
+<!-- ═══════════ 14 版本历史 ═══════════ -->
+<h2 id="sec-version">14. 版本历史</h2>
+<table>
+  <tr><th>版本</th><th>日期</th><th>说明</th></tr>
+  <tr><td>v2.2</td><td>2026-07-07</td><td>角色-工具解耦，目录隔离，适配配置驱动</td></tr>
+  <tr><td>v2.6</td><td>2026-07-19</td><td>环境迁移说明；模型分配方案停用（改云端）</td></tr>
+  <tr><td>v3.0</td><td>2026-08-01</td><td>本次大版本：OCR 触发修复、跨格式双向降级、自动填表脚本链、02 独立目录、Schema 对齐、文档脱节修正、分派协作规则固化、S2 地块实战验证</td></tr>
+  <tr><td>v3.1</td><td>2026-08-02</td><td>智能配图独立为 06 工具：C 只打占位符，建人格调度 06 统一配图，D 验证图片相符性；细部做法增强迁出 03</td></tr>
+  <tr><td>v3.2</td><td>2026-08-02</td><td>新增 07 图片采集工具：从规范图集 PDF 提取节点做法图片分类存入 参考资料/，供 06 配图；参考资料预设 14 分类目录</td></tr>
+</table>
+
+<!-- ═══════════ 15 项目目录规范 ═══════════ -->
+<h2 id="sec-project">15. 项目目录规范</h2>
+<pre><code>OH-Works/projects/{项目名}/
+├── _图纸解析/   <span class="hlc"># A 产出（project_data.json + 全文txt）</span>
+├── _资料汇编/   <span class="hlc"># B 产出（规范/资料，含检索词清单）</span>
+├── _方案编制/   <span class="hlc"># C 产出（方案 Word）</span>
+├── _审核意见/   <span class="hlc"># D 产出（审核意见 + 会审清单）</span>
+├── _事实层/    <span class="hlc"># 建人格 维护（CURRENT_FACTS.md + 有效规范清单.md）</span>
+├── _STATUS.json <span class="hlc"># 建人格 维护（进度追踪）</span>
+└── 项目信息登记表（已填写）.xlsx  <span class="hlc"># 可选：登记表成果</span></code></pre>
+
+<div class="note"><strong>使用纪律</strong>：项目文件一律进 projects/{项目名}/，技术部保持纯净代码库；测试/中间产物进 技术部/_临时/，任务完成即清；正式成果交付后由梦路决定归档到 1创建/2建/3股/4视/5备份。</div>
+
+<div class="footer">
+  技术部完整说明书 v3.2 ｜ 2026-08-02 ｜ 智能配图独立为06工具 + 图片采集07
+</div>
+
+</main>
+</div>
+
+<script>
+// 侧边导航高亮 + 平滑滚动
+(function(){
+  var links = document.querySelectorAll('#nav a');
+  var sections = [];
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) sections.push({id: id, el: el, link: a});
+  });
+  function onScroll(){
+    var pos = window.scrollY + 80;
+    var current = sections[0] ? sections[0].id : '';
+    sections.forEach(function(s){
+      if (s.el.offsetTop <= pos) current = s.id;
+    });
+    links.forEach(function(a){ a.classList.remove('active'); });
+    sections.forEach(function(s){
+      if (s.id === current) s.link.classList.add('active');
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  // 平滑滚动
+  links.forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) { e.preventDefault(); window.scrollTo({top: el.offsetTop - 20, behavior: 'smooth'}); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

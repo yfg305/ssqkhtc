@@ -1,0 +1,22 @@
+{
+  "_note": "此配置与 ROOT.env 联动，迁移时改 ROOT.env 即可。外部软件路径可留空，main.py 会自动检测注册表和常见安装目录。",
+  "oda_converter": "C:\\Program Files\\ODA\\ODAFileConverter 27.1.0\\ODAFileConverter.exe",
+  "autocad_console": "",
+  "autocad_version": "2026",
+  "explode_blocks": false,
+  "gocad_exe": "H:\\aiyfg\\go-cad-tools\\cadtools.exe",
+  "_gocad_note": "[v3.3] go-cad 二进制路径，ODA 不可用时自动降级直解 DWG；也可放 01 目录下 gocad/cadtools.exe 或用 GOCAD_EXE 环境变量指定。设为空字符串可禁用 go-cad 功能。",
+  "yolo_model": "H:\\aiyfg\\FloorPlanCAD\\runs\\yolo11n_floorplan_v1\\weights\\best.pt",
+  "yolo_conf": 0.25,
+  "render_scale": 10.0,
+  "_spatial_note": "[v3.3] 空间理解引擎配置：yolo_model=YOLO 权重路径（空字符串=禁用空间检测）；yolo_conf=检测阈值；render_scale=DXF→PNG 像素/mm 比例（越大越精细但 PNG 越大）。",
+  "_explode_blocks_note": "[修复 v2.2] 设为 false 可跳过 AutoCAD 炸块步骤（无交互环境会超时）；需要炸开天正自定义实体时改为 true 并配置 autocad_console 路径。",
+  "vl_api": {
+    "enabled": true,
+    "base_url": "https://api.agnes-ai.cn/v1",
+    "api_key": "",
+    "model": "agnes-2.0-flash",
+    "_api_key_note": "[2026-10-24] 此处不再写死密钥。VL 配置统一从 ../_配置/llm_api.json 读取（title_block.load_vl_config 的第一优先级），本段仅作离线兜底。如需脱离 llm_api.json 独立运行，请设置环境变量 AGNES_API_KEY，本字段留空即可。",
+    "_note": "[v2.10] 标题栏 VLM 识别（U5）。agnes-2.0-flash 为多模态模型支持图像输入（实测准确提取图名/图号）；agnes-image-2.1-flash 是纯生成模型不支持看图。enabled=false 退回规则模式。"
+  }
+}

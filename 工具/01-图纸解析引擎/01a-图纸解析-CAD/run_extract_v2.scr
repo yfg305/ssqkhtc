@@ -1,0 +1,5 @@
+(setq *output-dir* (getenv "DWG_EXTRACT_OUTPUT_DIR"))
+(if (= *output-dir* nil)
+  (setq *output-dir* (strcat (getvar "dwgprefix") "_raw/"))
+)
+(load "dwg_extract_v2.lsp")
