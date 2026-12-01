@@ -81,10 +81,29 @@ py _脚本/tech.py deliver <项目名> --json    # 交付前门禁检查
 
 如果你要接入自己的项目，把这些数据放在仓库之外的独立目录，用 `_配置/ROOT.env` 指过去即可。
 
-## 环境
+## 环境与依赖
 
-Windows 为主，Python 3.12。部分模块需要 Node.js 与本地 OCR 服务，具体依赖见各工具目录下的说明文件。第三方运行时和离线安装包不进仓库，按需自己装。
+Windows 为主，Python 3.12。
+
+**必需**
+
+- Python 3.12
+- 部分模块需要 Node.js（CAD 解析、配图脚本）
+
+**可选，按需装**
+
+- **ODA File Converter** —— DWG 转 DXF。没装就读不了 DWG，只能走 DXF / PDF
+- **OCR 运行时**（RapidOCR / PaddleOCR / deepdoc 任一）—— PDF 与图片类图纸的文字提取
+- **AutoCAD** —— 部分 CAD 解析路径的备用通道，不装也能用 ODA
+
+⚠️ 这些第三方运行时体积大、发行许可各异，**全部不在仓库里**（`_依赖离线包` 被排除）。第一次跑之前先装好，或者直接跑一下：
+
+```bash
+py _脚本/tech.py doctor
+```
+
+它会告诉你缺什么、缺的那个会卡住哪个模块。
 
 ## 许可
 
-内部工具，按现状提供。如需引用其中思路，注明出处即可。
+MIT，详见 [LICENSE](LICENSE)。
