@@ -268,7 +268,8 @@ def md_to_docx(md_path, docx_path, project_name="", scheme_name="", clean=False)
         # 无序列表
         if stripped.startswith('- ') or stripped.startswith('* '):
             text = re.sub(r'^[-*+]\s+', '', stripped)
-            p = doc.add_paragraph(text, style='List Bullet')
+            p = doc.add_paragraph(style='List Bullet')
+            _add_runs(p, text)
             i += 1
             continue
 
@@ -276,18 +277,15 @@ def md_to_docx(md_path, docx_path, project_name="", scheme_name="", clean=False)
         ordered_match = re.match(r'^\d+[\.\、\)]\s+(.+)$', stripped)
         if ordered_match:
             text = ordered_match.group(1)
-            p = doc.add_paragraph(text, style='List Number')
+            p = doc.add_paragraph(style='List Number')
+            _add_runs(p, text)
             i += 1
             continue
 
         # 常规段落
         if stripped:
-            p = doc.add_paragraph(stripped)
-            # 处理加粗
-            for run in p.runs:
-                if '**' in run.text:
-                    run.text = run.text.replace('**', '')
-                    run.font.bold = True
+            p = doc.add_paragraph()
+            _add_runs(p, stripped)
             # 设置首行缩进
             pf = p.paragraph_format
             pf.first_line_indent = Pt(24)
@@ -302,6 +300,26 @@ def md_to_docx(md_path, docx_path, project_name="", scheme_name="", clean=False)
     doc.save(docx_path)
     print(f'[OK] 已生成: {docx_path}')
     return docx_path
+
+
+def _add_runs(p, text, base_bold=False):
+    """把含 **粗体** 标记的文本写入段落，按标记交替设置加粗。
+
+    修复点：原实现只在"常规段落"分支处理粗体，且是整段加粗；
+    无序/有序列表分支直接 continue，导致 ** 原样写入 Word。
+    """
+    if not text:
+        return
+    for part in re.split(r'(\*\*.+?\*\*)', text):
+        if not part:
+            continue
+        if len(part) > 4 and part.startswith('**') and part.endswith('**'):
+            r = p.add_run(part[2:-2])
+            r.bold = True
+        else:
+            r = p.add_run(part)
+            if base_bold:
+                r.bold = True
 
 
 def _create_table(doc, table_data):
@@ -320,7 +338,8 @@ def _create_table(doc, table_data):
         for col_idx in range(cols):
             cell = table.cell(row_idx, col_idx)
             text = row_data[col_idx] if col_idx < len(row_data) else ''
-            cell.text = text
+            cell.text = ''
+            _add_runs(cell.paragraphs[0], text)
 
             # 格式化
             for paragraph in cell.paragraphs:
