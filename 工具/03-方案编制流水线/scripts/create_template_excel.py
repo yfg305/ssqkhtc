@@ -93,7 +93,7 @@ def create_template(output_path):
         ('建设地点', '广东省珠海市'),
         ('建设单位', ''),
         ('设计单位', ''),
-        ('勘察单位', '陕西工程勘察研究院有限公司'),
+        ('勘察单位', ''),
         ('监理单位', ''),
         ('施工单位', ''),
         ('总建筑面积（m²）', '223941.75'),
@@ -210,7 +210,7 @@ def create_template(output_path):
     write_section_header(ws4, 3, 2, '四、地质条件')
     geo_items = [
         ('勘察报告名称', '三溪科创小镇SX-18用地产业用房建设项目岩土工程勘察报告'),
-        ('勘察单位', '陕西工程勘察研究院有限公司'),
+        ('勘察单位', ''),
     ]
     for r, (label, val) in enumerate(geo_items, 4):
         write_label_value(ws4, r, label, val)
