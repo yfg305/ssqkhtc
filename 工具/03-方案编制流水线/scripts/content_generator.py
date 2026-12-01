@@ -308,7 +308,7 @@ def generate(data, out_path, cfg=None):
 
     # 组装输出
     with open(out_path, 'w', encoding='utf-8') as f:
-        f.write("# 示例园区SX-18用地产业用房建设项目施工组织设计\n\n")
+        f.write("# 示例园区某用地用地产业用房建设项目施工组织设计\n\n")
         f.write(f"> 编制依据：GB/T 50502-2009《建筑施工组织设计规范》及 GB 550xx 系列规范\n> 编制方式：智能生成（数据注入 + 规范约束）\n\n")
         f.write("---\n\n")
         for title, content in results:

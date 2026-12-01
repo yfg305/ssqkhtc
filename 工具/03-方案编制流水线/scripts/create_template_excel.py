@@ -209,7 +209,7 @@ def create_template(output_path):
 
     write_section_header(ws4, 3, 2, '四、地质条件')
     geo_items = [
-        ('勘察报告名称', '三溪科创小镇SX-18用地产业用房建设项目岩土工程勘察报告'),
+        ('勘察报告名称', '某建设项目岩土工程勘察报告'),
         ('勘察单位', ''),
     ]
     for r, (label, val) in enumerate(geo_items, 4):

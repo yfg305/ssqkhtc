@@ -413,7 +413,7 @@ else:
 # v4_01 总览
 with open(os.path.join(OUT_DIR, "v4_01_图纸数据库总览.md"), 'w', encoding='utf-8') as f:
     f.write("# 图纸数据库总览（DXF版）\n\n")
-    f.write(f"> 项目：示例园区SX-18用地产业用房建设项目\n")
+    f.write(f"> 项目：示例园区某用地用地产业用房建设项目\n")
     f.write(f"> 图纸：{len(all_data)} 张 | 实体：{total_ents} 条\n\n")
     f.write("| 类别 | 条数 | 图纸数 |\n|:----:|:----:|:------:|\n")
     for cat, name in cat_names.items():
