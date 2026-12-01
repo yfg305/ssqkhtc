@@ -92,10 +92,19 @@ def download_image(url, out_dir=None, index=0):
     return None
 
 
-def vlm_verify(keyword, img_path):
-    """VLM 看图确认：图片是否展示关键词相关内容。返回 (bool, 描述)"""
+def vlm_verify_ex(keyword, img_path):
+    """VLM 看图确认，**三态**返回 (status, 描述)：
+
+        "pass"    模型明确回答“是”
+        "reject"  模型明确回答“否”
+        "unknown" 没 VLM / 通道挂了 / 图读不了 —— **无法确认，不等于通过**
+
+    [v2.4] 旧实现把 unknown 一律返回 True（“默认采用”），等于说“网络抽了一下”
+    也能当成“VLM 确认过了”。实测因此把【悬挑架搭设】错配成盘扣架图，
+    所以拆出三态，由各调用点自己决定要不要冒这个险。
+    """
     if not _LLM_OK:
-        return True, '（无 VLM，跳过确认）'
+        return 'unknown', '（无 VLM，无法确认）'
     import base64
     try:
         with open(img_path, 'rb') as f:
@@ -124,11 +133,21 @@ def vlm_verify(keyword, img_path):
             with urllib.request.urlopen(req, timeout=60) as r:
                 data2 = json.loads(r.read().decode())
             ans = data2['choices'][0]['message']['content']
-            return ('是' in ans[:5]), ans[:40]
-        except Exception:
-            return True, '（VLM 确认失败，默认采用）'
+            return ('pass' if '是' in ans[:5] else 'reject'), ans[:40]
+        except Exception as e:
+            return 'unknown', f'（VLM 确认失败：{type(e).__name__}）'
     except Exception:
-        return True, '（图片读取失败）'
+        return 'unknown', '（图片读取失败）'
+
+
+def vlm_verify(keyword, img_path):
+    """兼容旧调用：返回 (bool, 描述)。
+
+    注意：现在 unknown 也返回 False（fail-closed）——无法确认就不算确认。
+    需要区分“明确否”与“没确认”的调用点，用 vlm_verify_ex()。
+    """
+    status, desc = vlm_verify_ex(keyword, img_path)
+    return status == 'pass', desc
 
 
 def find_network_image(keyword, out_dir=None, verify=True):
@@ -144,9 +163,11 @@ def find_network_image(keyword, out_dir=None, verify=True):
         if not path:
             continue
         if verify:
-            ok, desc = vlm_verify(keyword, path)
-            print(f"      VLM确认[{os.path.basename(path)}]: {'✅' if ok else '❌'} {desc}")
-            if ok:
+            status, desc = vlm_verify_ex(keyword, path)
+            mark = {'pass': '✅', 'reject': '❌', 'unknown': '❔'}[status]
+            print(f"      VLM确认[{os.path.basename(path)}]: {mark} {desc}")
+            # 网络图没经确认就不插（unknown 也不插）——施工方案不能有“大概对”的网图
+            if status == 'pass':
                 return path
         else:
             return path

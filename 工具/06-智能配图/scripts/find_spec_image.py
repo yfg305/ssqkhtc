@@ -119,10 +119,13 @@ def extract_spec_page_image(pdf_path, page, out_dir=None, dpi=110, keyword=None,
     if verify and keyword:
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            from network_image import vlm_verify
-            ok, desc = vlm_verify(keyword, out)
-            print(f"    VLM确认[图集p{chosen}]: {'✅' if ok else '❌'} {desc}")
-            if not ok:
+            from network_image import vlm_verify_ex
+            # 图集是按页码粗定位的，unknown（无 VLM/通道挂）时接受但标“未确认”，
+            # 明确 reject 才丢弃——这里与库内匹配不同，因为页码已由 LLM 看过目录选定
+            status, desc = vlm_verify_ex(keyword, out)
+            mark = {'pass': '✅', 'reject': '❌', 'unknown': '❔'}[status]
+            print(f"    VLM确认[图集p{chosen}]: {mark} {desc}")
+            if status == 'reject':
                 try:
                     os.remove(out)
                 except Exception:

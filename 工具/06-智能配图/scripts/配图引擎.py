@@ -31,11 +31,23 @@ SCRIPT_DIR = Path(__file__).parent.resolve()
 SKILL_DIR = SCRIPT_DIR.parent                  # 06-智能配图
 TECH_DIR = SKILL_DIR.parent.parent             # 技术部根目录
 INDEX_PATH = SKILL_DIR / "image_index.json"     # 图片索引
+DIAGRAM_DIR = SKILL_DIR / "diagrams"             # [v2.5] 示意图库（make_diagram.py 产出）
 
 PLACEHOLDER_RE = re.compile(r"【插入图片[:：]?\s*([^】]*)】")
 STOP_WORDS = {"插入", "图片", "参考", "来源", "根据", "项目", "实际", "情况",
               "绘制", "节点", "详图", "大样", "示意", "工艺", "施工", "图"}
 IMAGE_WIDTH_INCHES = 5.5
+
+# [v2.4] 匹配打分升级：同义词归一 + IDF 降权 + 字段权重 + 平分裁决（见 match_core.py）
+import match_core
+
+
+def synonyms_terms(text):
+    """取文本里的同义词标准词（synonyms.py 的 canonical_hits）；表缺失时返回空表"""
+    try:
+        return match_core.canonical_hits(text)
+    except Exception:
+        return []
 
 
 def load_index(path):
@@ -49,12 +61,20 @@ def load_index(path):
 
 
 def extract_keywords(text):
-    """从占位符文字提取匹配关键词。例：'施工总平面布置图' -> ['总平面','布置图']"""
+    """从占位符文字提取匹配关键词。例：'施工总平面布置图' -> ['施工总平面','布置图']
+
+    [v2.4] 额外带上同义词标准词（如「盘扣支架」→「盘扣式脚手架」），
+    让不同叫法能在同一词面上比较。
+    """
     text = text.strip()
     # 显式'关键词：'标注优先
     m = re.search(r"关键词[：:]\s*(.+)", text)
     if m:
-        return [k.strip() for k in re.split(r"[、,，/]", m.group(1)) if k.strip()]
+        kw = [k.strip() for k in re.split(r"[、,，/]", m.group(1)) if k.strip()]
+        for canon in synonyms_terms(text):
+            if canon not in kw:
+                kw.append(canon)
+        return kw
     # 去除杂质
     text = re.sub(r"来源[：:]\S+", "", text)
     text = re.sub(r"参考[：:]\S+", "", text)
@@ -65,22 +85,29 @@ def extract_keywords(text):
         if w not in STOP_WORDS and w not in seen:
             seen.add(w)
             kw.append(w)
-    return kw[:4]
+    for canon in synonyms_terms(text):
+        if canon not in seen:
+            seen.add(canon)
+            kw.append(canon)
+    return kw[:6]
 
 
-def match_image(keywords, index):
-    """按关键词在图片索引中匹配，返回 {category,filename,path} 或 None"""
-    if not index or not index.get("images"):
+def match_image(keywords, index, verify=False):
+    """按关键词在图片索引中匹配，返回 {category,filename,path} 或 None
+
+    [v2.4] 打分交给 match_core：同义词归一 + 字段权重 + IDF 降权 + 平分裁决。
+    旧实现是纯子串计数（score=命中的关键词个数），无权重、无平分处理。
+    """
+    if not index or not index.get("images") or not keywords:
         return None
-    best, best_score = None, 0
-    for img in index["images"]:
-        # [v2.3] 搜索文本含 VLM 内容标签（labels），支持按内容查找
-        labels = ' '.join(img.get('labels') or [])
-        searchable = f"{img.get('category','')} {img.get('name','')} {img.get('filename','')} {labels}"
-        score = sum(1 for kw in keywords if kw and kw in searchable)
-        if score > best_score:
-            best_score, best = score, img
-    return best if best_score > 0 else None
+    ctx = match_core.build_context(index)
+    img = match_core.match_image(keywords, index, ctx=ctx, verify=verify)
+    if img is None:
+        return None
+    # 命中位置与得分明细挂在返回值上，便于配图报告里说清楚"为什么选这张"
+    if isinstance(img, dict):
+        img.setdefault("_match_keywords", keywords)
+    return img
 
 
 def match_image_llm(placeholder_text, index, verify=True):
@@ -130,14 +157,26 @@ def match_image_llm(placeholder_text, index, verify=True):
     # 2. VLM 确认遍历（类内前 8 张，第一张通过的返回）——防选错图
     if verify:
         try:
-            from network_image import vlm_verify
+            from network_image import vlm_verify_ex
+            confirmed = 0
             for img in pool[:8]:
-                ok, desc = vlm_verify(placeholder_text, img['path'])
-                print(f"    VLM确认[{img['filename'][:30]}]: {'✅' if ok else '❌'} {desc[:30]}")
-                if ok:
+                status, desc = vlm_verify_ex(placeholder_text, img['path'])
+                mark = {'pass': '✅', 'reject': '❌', 'unknown': '❔'}[status]
+                print(f"    VLM确认[{img['filename'][:30]}]: {mark} {desc[:30]}")
+                if status == 'pass':
                     return img
-        except Exception:
-            pass
+                if status == 'reject':
+                    confirmed += 1
+            # [v2.4] 一张都没确认通过：宁可留待定，也不拿“同分类第一张”凑数
+            # （旧版这里 return pool[0]，实测把【悬挑架搭设】错配成盘扣架图）
+            if confirmed < len(pool[:8]):
+                print("    ⚠️ VLM 无法确认（通道不可用），本处留【图片待定】")
+            else:
+                print("    ✗ 类内图片经 VLM 全部否决，留【图片待定】")
+            return None
+        except Exception as e:
+            print(f"    ⚠️ VLM 确认异常（{type(e).__name__}），本处留【图片待定】")
+            return None
     return pool[0] if pool else None
 
 
@@ -153,10 +192,12 @@ def _strip_placeholder_runs(paragraph):
     paragraph.add_run(new_text)
 
 
-def process_docx(docx_path, out_path, index, use_spec=False, use_web=False):
-    """处理方案 docx：占位符 → 图库 → 图集(大模型) → 网络搜索(VLM确认)
+def process_docx(docx_path, out_path, index, use_spec=False, use_web=False, verify_match=False,
+                 use_diagram=False, include_demo_diagrams=False, no_llm=False, no_qa_report=False):
+    """处理方案 docx：占位符 → 图库 → 图集(大模型) → 网络搜索(VLM确认) → 示意图
     use_spec=True: 图库无匹配则图集按需提取
     use_web=True: 图集也无则网络搜索（多引擎+VLM确认）
+    默认同时输出一份配图 QA 报告（Markdown），供 05 审核抽查；no_qa_report=True 关掉
     """
     doc = docx.Document(str(docx_path))
     placeholders = [(p, m.group(1).strip())
@@ -170,15 +211,24 @@ def process_docx(docx_path, out_path, index, use_spec=False, use_web=False):
     if use_web:
         sys.path.insert(0, str(SCRIPT_DIR))
         from network_image import find_network_image
+    diagram_index = None
+    if use_diagram:
+        sys.path.insert(0, str(SCRIPT_DIR))
+        import diagram_lib
+        diagram_index = diagram_lib.load_diagram_index(DIAGRAM_DIR, include_demo=include_demo_diagrams)
+        print(f"    示意图库：{len(diagram_index['images'])} 张（{'含' if include_demo_diagrams else '不含'}示例）")
 
     matched, report = 0, []
+    records = []
     for para, ph_text in placeholders:
         keywords = extract_keywords(ph_text)
-        img = match_image(keywords, index) if keywords else None
+        img = match_image(keywords, index, verify=verify_match) if keywords else None
         img_source = '库'
 
         # 通道1b：精确匹配无 → LLM 语义匹配（历史方案图片库分类）
-        if not img and index and index.get('images'):
+        # 注：这一步每个未命中占位符都会调一次大模型，网络不通时会逐个超时，
+        #     整份方案可能卡几十分钟 → 用 --no-llm 关掉
+        if not img and not no_llm and index and index.get('images'):
             img = match_image_llm(ph_text, index)
             if img:
                 img_source = '库(LLM语义匹配)'
@@ -203,6 +253,14 @@ def process_docx(docx_path, out_path, index, use_spec=False, use_web=False):
                        'name': ph_text, 'path': web_img}
                 img_source = '网络搜索(VLM确认)'
 
+        # 通道4：以上都无 → 已生成的示意图兜底（v2.5）
+        # 位置放在最后：实拍图 > 图集扫描页 > 网络确认图 > 示意图，不能用示意图顶掉实拍
+        if not img and use_diagram:
+            dimg = match_image(keywords, diagram_index, verify=False) if diagram_index else None
+            if dimg:
+                img = dimg
+                img_source = '示意图(非实拍)'
+
         if img:
             # 移除占位符文字
             _strip_placeholder_runs(para)
@@ -214,25 +272,139 @@ def process_docx(docx_path, out_path, index, use_spec=False, use_web=False):
             # 图注段（图注放在图片段后）
             cap_p = doc.add_paragraph()
             cap_p.alignment = 1                 # 居中
-            cr = cap_p.add_run(f"图：{'、'.join(keywords) if keywords else ''}")
+            # 图注用占位符原文（不用扩写后的关键词表，避免把同义词表泄露到方案里）
+            cap = f"图：{ph_text}"
+            if img.get("schematic"):
+                # 示意图必须自报身份，不冒充现场照片（红线）
+                # v2.5.1：依据里的内层括号转逗号，避免图注出现「（…（…））」双层括号
+                _src = (img.get("source") or "待补")[:40]
+                _src = _src.replace("（", "，").replace("）", "")
+                cap += f"（示意图，非实拍；依据：{_src}）"
+            cr = cap_p.add_run(cap)
             cr.font.size = Pt(9)
             cr.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
             new_p._p.addnext(cap_p._p)          # 图注在图片后
             matched += 1
-            report.append(f"  ✓ [{img['category'] or '根目录'}] {img['filename']}  <- {ph_text} (来源:{img_source})")
+            _score = img.get("_score")
+            _detail = img.get("_detail") or []
+            _why = " + ".join(f"{t}@{f}({s})" for t, f, s in _detail) if _detail else ""
+            report.append(f"  ✓ [{img['category'] or '根目录'}] {img['filename']}  <- {ph_text} "
+                          f"(来源:{img_source}, 得分:{_score}, 命中:{_why})")
+            records.append({"idx": len(records) + 1, "ph": ph_text, "status": "已配",
+                            "source": img_source, "category": img['category'] or '根目录',
+                            "filename": img['filename'], "score": _score, "why": _why,
+                            "caption": cap, "schematic": bool(img.get("schematic"))})
         else:
             # 匹配失败：占位符替换为待定标记
             _replace_placeholder_with_pending(para, ph_text)
             report.append(f"  ✗ 无匹配: {ph_text}（已标【图片待定】）")
+            records.append({"idx": len(records) + 1, "ph": ph_text, "status": "待定",
+                            "source": "", "category": "", "filename": "",
+                            "score": None, "why": "", "caption": "", "schematic": False})
 
     doc.save(str(out_path))
+    qa_path = None
+    if not no_qa_report:
+        qa_path = Path(str(out_path)).with_name(Path(str(out_path)).stem + "_配图QA.md")
+        try:
+            _write_qa_report(qa_path, docx_path, out_path, records, {
+                "args": " ".join(f"--{k}" for k, v in (
+                    ("use-spec", use_spec), ("use-web", use_web), ("verify-match", verify_match),
+                    ("use-diagram", use_diagram),
+                    ("include-demo-diagrams", include_demo_diagrams), ("no-llm", no_llm)) if v) or "（默认）",
+                "index_n": len((index or {}).get("images", [])),
+                "diag_n": len(diagram_index["images"]) if diagram_index else 0,
+                "width": IMAGE_WIDTH_INCHES,
+            })
+        except Exception as e:      # 报告写失败不能拖垮配图
+            print(f"[警告] QA 报告写入失败：{e}")
+            qa_path = None
     print(f"\n{'='*60}")
     print(f"处理完成: {len(placeholders)} 个占位符, 匹配 {matched} 个")
     print(f"输出: {out_path}")
+    if qa_path:
+        print(f"QA 报告: {qa_path}")
     print("报告:")
     for line in report:
         print(line)
-    return {"total": len(placeholders), "matched": matched}
+    return {"total": len(placeholders), "matched": matched, "qa_report": str(qa_path) if qa_path else None}
+
+
+def _write_qa_report(path, docx_path, out_path, records, meta):
+    """输出可追溯的配图 QA 报告（Markdown）。
+
+    目的：让 05 审核抽查时能逐张往上追——这张图从哪来、得分多少、命中什么、图注写了什么。
+    以前引擎只打印「匹配 N 个」，抽查时无法对账，这是 v2.5.1 补的缺口。
+    """
+    from datetime import datetime
+
+    def esc(s):
+        return str(s if s is not None else "-").replace("|", "\\|") or "-"
+
+    total = len(records)
+    matched = sum(1 for r in records if r["status"] == "已配")
+    pend = [r for r in records if r["status"] == "待定"]
+    schem = [r for r in records if r.get("schematic")]
+    rate = f"{matched / total:.0%}" if total else "-"
+
+    L = ["# 配图 QA 报告\n"]
+    L.append(f"- 生成时间：{datetime.now():%Y-%m-%d %H:%M}")
+    L.append(f"- 样张：`{docx_path}`")
+    L.append(f"- 配图版输出：`{out_path}`")
+    L.append(f"- 通道参数：{meta['args']}")
+    L.append(f"- 图片索引：{meta['index_n']} 条；示意图库：{meta['diag_n']} 张")
+    L.append(f"- 插图宽度：{meta['width']} 英寸（不超过版心）\n")
+
+    L.append("## 一、汇总\n")
+    L.append("| 占位符 | 已配 | 待定 | 配图率 | 其中示意图 |")
+    L.append("|:---:|:---:|:---:|:---:|:---:|")
+    L.append(f"| {total} | {matched} | {len(pend)} | {rate} | {len(schem)} |\n")
+
+    L.append("## 二、逐张对账（抽查用）\n")
+    if records:
+        L.append("| # | 占位符原文 | 状态 | 来源类型 | 文件 | 得分 | 命中明细 |")
+        L.append("|:--:|:---|:--:|:---|:---|:--:|:---|")
+        for r in records:
+            L.append("| {} | {} | {} | {} | {} | {} | {} |".format(
+                r["idx"], esc(r["ph"]), r["status"], esc(r["source"] or "待定"),
+                esc(r["filename"] or "-"),
+                "-" if r["score"] is None else r["score"], esc(r["why"])))
+    else:
+        L.append("（全文无占位符）")
+    L.append("")
+
+    L.append("## 三、图注正文（逐字校对用）\n")
+    caps = [r for r in records if r["caption"]]
+    if caps:
+        for r in caps:
+            mark = " **【示意图】**" if r.get("schematic") else ""
+            L.append(f"{r['idx']}. {r['caption']}{mark}")
+    else:
+        L.append("（无）")
+    L.append("")
+
+    L.append("## 四、待定清单（必须人工补图）\n")
+    if pend:
+        for r in pend:
+            L.append(f"- #{r['idx']} 【图片待定：{r['ph']}】")
+        L.append("\n> 待定项在配图版里已标为【图片待定：关键词】，交付前不得带着这个标记出正式稿。")
+    else:
+        L.append("无待定项。")
+    L.append("")
+
+    L.append("## 五、审核抽查要点\n")
+    L.append("1. 抽查任意 3 行：文件名能否在 `参考资料/`（或图集/示意图库）里找到同名文件——找不到就不合格")
+    L.append("2. 看「命中明细」：关键词是否真的对应图内容，不能只看分数（关键词碰巧对上但图不对题，是本类工具最常见的错）")
+    L.append("3. 看「图注正文」：与上图是否一致、有无错别字、有无多余括号")
+    if schem:
+        L.append("4. 示意图另查三条：图注带「示意图，非实拍」与依据出处；")
+        L.append("   图上数字/工序能对回方案正文与该图同名 `.json` 记录；`.json` 确实存在于 `diagrams/`（查不到留档＝不可复核）")
+    L.append("")
+    L.append("---")
+    L.append("本报告由 `配图引擎.py` 自动生成，不靠人工回忆；参数 `--no-qa-report` 可关闭。")
+
+    Path(path).write_text("\n".join(L), encoding="utf-8")
+    return path
 
 
 def _replace_placeholder_with_pending(para, ph_text):
@@ -246,20 +418,35 @@ def _replace_placeholder_with_pending(para, ph_text):
 
 def main():
     parser = argparse.ArgumentParser(description="06-智能配图 - 方案配图引擎")
-    parser.add_argument("docx", help="方案Word文档路径")
+    parser.add_argument("docx", nargs="?", help="方案Word文档路径（仅 --debug-match 时可省）")
     parser.add_argument("--out", help="输出配图版路径（默认同目录 {名}_配图版.docx）")
     parser.add_argument("--index", default=str(INDEX_PATH), help="图片索引路径")
     parser.add_argument("--use-spec", action="store_true", help="图库无匹配时用大模型在图集中定位并提取（按需取图）")
     parser.add_argument("--use-web", action="store_true", help="图库/图集均无匹配时网络搜索（多引擎+VLM确认）")
+    parser.add_argument("--verify-match", action="store_true", help="打分平局时调 VLM 看图裁决（需联网）")
+    parser.add_argument("--no-llm", action="store_true", help="跳过通道1b（LLM 语义匹配）；大模型不可用或想快速跑完时用，只走同义词/IDF 精确匹配")
+    parser.add_argument("--use-diagram", action="store_true", help="[v2.5] 以上通道都无匹配时，用已生成的示意图兜底（图注自报“示意图，非实拍”）")
+    parser.add_argument("--include-demo-diagrams", action="store_true", help="允许把 demo:true 的示例示意图纳入（默认排除，防止示例数据混入正式方案）")
+    parser.add_argument("--no-qa-report", action="store_true", help="[v2.5.1] 不生成配图 QA 报告（默认在配图版旁输出 {名}_配图QA.md，供 05 抽查）")
+    parser.add_argument("--debug-match", help="只做匹配不写文档：给定占位符文字，打印得分排名与命中明细", )
     args = parser.parse_args()
 
-    docx_path = Path(args.docx)
+    docx_path = Path(args.docx) if args.docx else None
+    if args.debug_match:
+        index = load_index(args.index)
+        kws = extract_keywords(args.debug_match)
+        print(f"关键词: {kws}")
+        print(match_core.explain(kws, index, topn=5))
+        return
     if not docx_path.exists():
         print(f"[错误] 文件不存在: {docx_path}")
         return
     out_path = args.out or str(docx_path.with_name(f"{docx_path.stem}_配图版.docx"))
     index = load_index(args.index)
-    process_docx(docx_path, out_path, index, use_spec=args.use_spec, use_web=args.use_web)
+    process_docx(docx_path, out_path, index, use_spec=args.use_spec, use_web=args.use_web,
+                 verify_match=args.verify_match, use_diagram=args.use_diagram,
+                 include_demo_diagrams=args.include_demo_diagrams, no_llm=args.no_llm,
+                 no_qa_report=args.no_qa_report)
 
 
 if __name__ == "__main__":
