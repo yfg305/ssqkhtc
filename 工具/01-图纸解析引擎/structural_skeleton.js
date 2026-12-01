@@ -10,7 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const PROJECT_DIR = "H:/aiyfg/S2地块1号厂房";
+const PROJECT_DIR = "H:/aiyfg/某厂房项目";
 const SG_DIR = PROJECT_DIR + "/_图纸解析/_temp/重新解析";
 
 // ============================================================
@@ -128,7 +128,7 @@ for (const line of factLines) {
 
 const skeleton = {
   // === 项目信息 ===
-  project: "S2地块1号厂房（三溪科创城生产用房1）",
+  project: "某厂房项目（示例厂房）",
   schema_version: "1.0-structural-skeleton",
   build_time: new Date().toISOString(),
 
@@ -204,7 +204,7 @@ const skeleton = {
 };
 
 // 写入文件
-const outputPath = PROJECT_DIR + "/_图纸解析/结构骨架_S2地块1号厂房.json";
+const outputPath = PROJECT_DIR + "/_图纸解析/结构骨架_某厂房项目.json";
 fs.writeFileSync(outputPath, JSON.stringify(skeleton, null, 2), "utf-8");
 console.log("✅ 结构骨架输出:", outputPath);
 console.log("");
@@ -214,7 +214,7 @@ console.log("");
 // ============================================================
 
 console.log("╔══════════════════════════════════════════════════════╗");
-console.log("║  S2地块1号厂房 — 整楼结构骨架                        ║");
+console.log("║  某厂房项目 — 整楼结构骨架                        ║");
 console.log("╚══════════════════════════════════════════════════════╝");
 console.log("");
 

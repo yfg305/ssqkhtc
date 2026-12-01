@@ -76,7 +76,7 @@ def create_template(output_path):
 
     # 标题
     ws1.merge_cells('A1:B1')
-    c = ws1.cell(row=1, column=1, value='S2地块项目 信息登记表')
+    c = ws1.cell(row=1, column=1, value='某项目项目 信息登记表')
     c.font = header_font
     c.fill = header_fill
     c.alignment = center_align
